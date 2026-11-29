@@ -45,7 +45,7 @@ $$
 
 
 # 附录
-## 1、去噪过程
+## 1、去噪/逆向过程
 $$
 \begin{align}
 p(x_{0:T})                                                                                       \nonumber
@@ -57,6 +57,29 @@ p(x_{0:T})                                                                      
 &= p(x_T)\prod_{t=1}^{T}p(x_{t-1}|x_{t})
 \end{align}
 $$
+
+
+## 2、加噪/前向过程
+$$
+\begin{aligned}
+q(x_{0:T})                                                                                
+&= q(x_{1:T}|x_0) \cdot q(x_0)                                              \\
+&= q(x_{2:T}|x_0,x_1) \cdot q(x_1|x_0) \cdot q(x_0)              \\
+& \  ...                                                                                   \\
+&= q(x_T|x_{0:T-1}) \cdot q(x_{T-1}|x_{0:T-2}) \ ... q(x_2|x_1, x_0) \cdot q(x_1|x_0) \cdot q(x_0)                                               \\ 
+&= q(x_T|x_{T-1}) \cdot q(x_{T-1}|x_{T-2}) \ ... \ q(x_2|x_1) \cdot q(x_1|x_0) \cdot q(x_0)            \ \ \ \ \ \ \ \ \ \ \ \ （前向马尔可夫）  \\
+&= q(x_0)\prod_{t=1}^{T}q(x_t|x_{t-1})
+\end{aligned}
+$$
+进而有：
+
+$$
+\begin{align}
+q(x_{0:T}) / q(x_0) &= \prod_{t=1}^{T}q(x_t|x_{t-1})            \nonumber         \\
+\Rightarrow \ \ \ \ q(x_{1:T}|x_0) &= \prod_{t=1}^{T}q(x_t|x_{t-1})
+\end{align}
+$$
+
 
 ## 2、损失函数
 
