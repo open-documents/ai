@@ -235,7 +235,8 @@ $$
 
 - 流：$\phi(x_0)=2x_0$，即空间被拉伸 2 倍；
 - 概率密度：$N(x \mid 0, 4)$
-- 验证概率密度和仍为 1：
+
+验证概率密度和仍为 1：
 
 $$
 \int p_t(x) dx \ = \int p_0(e^{-t}x) e^{-t} dx \ \overset{u = e^{-t}x}{=} \ \int p_0(u) du = 1 \quad \checkmark
@@ -264,10 +265,10 @@ $$
 ## 3、条件速度场 -> 边缘速度场
 1）前置设定与已知条件
 
-条件路径：假设对于每个固定的数据点$x_1$，都存在一个条件概率路径$p_t(x|x_1)$，并且它是由条件向量场$u_t(x|x_1)$生成的。据连续性方程，这满足：
+条件路径：假设对于每个固定的数据点$x_1$，都存在一个条件概率路径$p_t(x;x_1)$，并且它是由条件向量场$u_t(x;x_1)$生成的。据连续性方程，这满足：
 
 $$
-\frac{\partial}{\partial t} p_t(x|x_1) + \nabla \cdot \big( p_t(x|x_1) u_t(x|x_1) \big) = 0
+\frac{\partial}{\partial t} p_t(x;x_1) + \nabla \cdot \big( p_t(x;x_1) u_t(x;x_1) \big) = 0
 $$
 
 边缘路径：我们的目标是边缘概率路径$p_t(x)=\int p_t(x|x_1)q(x_1)dx_1p_t(x)$。
@@ -279,16 +280,16 @@ $$
 $$
 2）推导
 
-第一步：对边缘密度求时间导数。对$p_t(x)=\int p_t(x|x_1)q(x_1)dx_1p_t(x)$两边对时间$t$求导（假设）：
+第一步：对边缘密度求时间导数。对$p_t(x)=\int p_t(x;x_1)q(x_1)dx_1p_t(x)$两边对时间$t$求导（假设）：
 
 $$
 \begin{align}
 \frac{\partial}{\partial t}p_t(x) 
-&= \frac{\partial}{\partial t}\int p_t(x|x_1)q(x_1)dx_1 \nonumber \\
-&= \int \frac{\partial}{\partial t}p_t(x|x_1)q(x_1)dx_1 && \scriptstyle\text{交换积分与求导顺序} \nonumber \\
-&= \int - \nabla \cdot \big( p_t(x|x_1) u_t(x|x_1) \big)q(x_1)dx_1 && \scriptstyle\text{代入条件连续性方程} \nonumber \\
-&= -\nabla \cdot \left( \int p_t(x|x_1)u_t(x|x_1)q(x_1)dx_1 \right)  && \scriptstyle\text{因为散度算子 ∇⋅ 是关于 x 的，与积分变量 x1 无关} \nonumber \\
-&= -\nabla \cdot \left( p_t(x) \int u_t(x|x_1)\frac{p_t(x|x_1)q(x_1)}{p_t(x)}dx_1 \right) && \scriptstyle\text{乘以并除以 } p_t(x) 
+&= \frac{\partial}{\partial t}\int p_t(x;x_1)q(x_1)dx_1 \nonumber \\
+&= \int \frac{\partial}{\partial t}p_t(x;x_1)q(x_1)dx_1 && \scriptstyle\text{交换积分与求导顺序} \nonumber \\
+&= \int - \nabla \cdot \big( p_t(x;x_1) u_t(x;x_1) \big)q(x_1)dx_1 && \scriptstyle\text{代入条件连续性方程} \nonumber \\
+&= -\nabla \cdot \left( \int p_t(x;x_1)u_t(x;x_1)q(x_1)dx_1 \right)  && \scriptstyle\text{因为散度算子 ∇⋅ 是关于 x 的，与积分变量 x1 无关} \nonumber \\
+&= -\nabla \cdot \left( p_t(x) \int u_t(x;x_1)\frac{p_t(x;x_1)q(x_1)}{p_t(x)}dx_1 \right) && \scriptstyle\text{乘以并除以 } p_t(x) 
 \end{align}
 $$
 对比，即可得到：
@@ -296,7 +297,7 @@ $$
 
 $$
 \begin{align}
-u_t(x) = \int u_t(x|x_1) \frac{p_t(x|x_1)q(x_1)}{p_t(x)} dx_1
+u_t(x) = \int u_t(x;x_1) \frac{p_t(x;x_1)q(x_1)}{p_t(x)} dx_1
 \end{align}
 $$
 
@@ -308,7 +309,7 @@ $$
 1）某时刻，概率密度路径：
 
 $$
-p_t(x) = \int p_t(x|x_1)q(x_1)dx_1
+p_t(x) = \int p_t(x;x_1)q(x_1)dx_1
 $$
 2）
 
@@ -326,7 +327,7 @@ $$
 第一项：
 $$
 \begin{aligned}
-\mathbb{E}_{t,p_t(x)}\|v_t(x)\|^2 &= \int  \|v_t(x)\|^2 p_t(x) dx dt = \int \|v_t(x)\|^2 p_t(x|x_1) q(x_1) dx_1 dx  dt = \mathbb{E}_{t,q(x_1), p_t(x|x_1)}\|v_t(x)\|^2  \\
+\mathbb{E}_{t,p_t(x)}\|v_t(x)\|^2 &= \int  \|v_t(x)\|^2 p_t(x) dx dt = \int \|v_t(x)\|^2 p_t(x;x_1) q(x_1) dx_1 dx  dt = \mathbb{E}_{t,q(x_1), p_t(x|x_1)}\|v_t(x)\|^2  \\
 \end{aligned}
 $$
 
@@ -338,10 +339,10 @@ $$
 \begin{aligned}
 \mathbb{E}_{t, p_t(x)} \langle v_t(x), u_t(x) \rangle 
 &=  \int \left\langle v_t(x), u_t(x) \right\rangle p_t(x) dx  dt && \scriptstyle  \\
-&= \int \left\langle v_t(x), \frac{\int u_t(x|x_1) p_t(x|x_1) q(x_1) dx_1}{p_t(x)} \right\rangle p_t(x) dx  dt && \scriptstyle\text{代入等式8}  \\
-&= \int \left\langle v_t(x), \int u_t(x|x_1) p_t(x|x_1) q(x_1) dx_1 \right\rangle dx dt \\
-&= \int \langle v_t(x), u_t(x|x_1) \rangle p_t(x|x_1) q(x_1) dx_1 dx dt \\
-&= \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \langle v_t(x), u_t(x|x_1) \rangle
+&= \int \left\langle v_t(x), \frac{\int u_t(x;x_1) p_t(x;x_1) q(x_1) dx_1}{p_t(x)} \right\rangle p_t(x) dx  dt && \scriptstyle\text{代入等式8}  \\
+&= \int \left\langle v_t(x), \int u_t(x;x_1) p_t(x;x_1) q(x_1) dx_1 \right\rangle dx dt \\
+&= \int \langle v_t(x), u_t(x;x_1) \rangle p_t(x;x_1) q(x_1) dx_1 dx dt \\
+&= \mathbb{E}_{t, q(x_1), p_t(x;x_1)} \langle v_t(x), u_t(x;x_1) \rangle
 \end{aligned}
 $$
 
