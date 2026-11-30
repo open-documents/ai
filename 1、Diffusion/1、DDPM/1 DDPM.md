@@ -79,13 +79,24 @@ $$
 
 ## 3、损失函数
 
+首先：
 
+$$
+\begin{aligned}
+-\log p_\theta(x_0) 
+&= -\log \int p_\theta(x_{0:T}) dx_{1:T}   \\
+&=  -\log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \, dx_{1:T}  && \scriptstyle\text{引入重要性采样分布}   \\
+&= -\log \left[ \mathbb{E}_{q(x_{1:T}|x_0)} \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right]    \\
+&\le - \ \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
+\end{aligned}
+$$
+因此：
 
 $$
 \def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
 \begin{aligned}
 L
-&= \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut = \int q(x_0) \log p_\theta(x_0) \, dx_0 \rowstrut \\
+&= \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut = \int q(x_0) \log p_\theta(x_0)  dx_0 \rowstrut \\
 &= \int q(x_0) \log \left[ \int q(x_{1:T}|x_0) \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \, dx_{1:T} \right] dx_0 && \scriptstyle\text{引入重要性采样分布} \\
 &= \int q(x_0) \log \left[ \mathbb{E}_{q(x_{1:T}|x_0)} \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 \\
 &\ge \int q(x_0) \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
