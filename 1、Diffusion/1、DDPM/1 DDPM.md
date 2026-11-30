@@ -114,27 +114,15 @@ L
 &= \int q(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0    && \scriptstyle\text{代入等式5}    \\
 &= \int q(x_{0:T}) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] d(x_{0:T})    \\
 &= \mathbb{E}_{q(x_{0:T})} \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]    \\
-&\leq
-\log \  \mathbb{E}_{q(x_{0:T})}    \left[p(x_T)\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}\right]= -K     && \scriptstyle\text{根据Jensen不等式} \rowstrut
+&= E_{q(x_{0:T})}   \left[   \sum_{t=1}^T log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})   +  logp(x_T)\right]      \\
+&= E_{q(x_{0:T})}   \left[   log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})  + logp(x_T)  \right]
 \end{aligned}
 $$
 
 
 
-从而目标函数可以变为优化：$\log(\mathbb{E}[X]) \ge \mathbb{E}[\log X]$
 
-
-
-
-$$
-\begin{align}
-K&=  - \mathbb{E}_{q(x_{0:T})}    \left[p(x_T)\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}\right]   \\
-
-&= E_{q(x_{0:T})}   \left[   - \sum_{t=1}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})-logp(x_T)\right]   \\
-&= E_{q(x_{0:T})}   \left[   -log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})-logp(x_T)  \right]
-\end{align}
-$$
-
+1）化简第二项：
 
 
 
