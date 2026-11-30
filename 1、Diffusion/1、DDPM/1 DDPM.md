@@ -48,7 +48,7 @@ $$
 ## 1、去噪/逆向过程
 $$
 \begin{align}
-p(x_{0:T})                                                                                       \nonumber
+p_\theta(x_{0:T})                                                                                       \nonumber
 &= p(x_{0:T-1}|x_T) \cdot p(x_T)                                                   \nonumber      \\
 &= p(x_{0:T-2}|x_{T-1},x_{T}) \cdot p(x_{T-1}|x_T) \cdot p(x_T)      \nonumber      \\
 & \ ...                  \nonumber     \\
@@ -88,6 +88,8 @@ $$
 &=  -\log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \, dx_{1:T}  && \scriptstyle\text{引入重要性采样分布}   \\
 &= -\log \left[ \mathbb{E}_{q(x_{1:T}|x_0)} \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right]    \\
 &\le - \ \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
+&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4}  \\
+&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = \text{ELBO}
 \end{aligned}
 $$
 因此：
@@ -98,12 +100,9 @@ $$
 L
 &= - \ \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut   \\
 
-&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \int q(x_0) \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
-&= \int q(x_0) \int q(x_{1:T}|x_0) \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) dx_{1:T} \, dx_0 \\
-&= \int q(x_{0:T}) \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) d(x_{0:T}) && \scriptstyle\text{合并积分测度} \\
-&= \mathbb{E}_{q(x_{0:T})} \left[ \log \left( p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4} \\
-&= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
-&= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] = ELBO && \scriptstyle\text{将 }t=1\text{ 项单独拆出}
+&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  \rowstrut    \\    
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] = ELBO && \scriptstyle\text{将 }t=1\text{ 项单独拆出}
 \end{aligned}
 $$
 
