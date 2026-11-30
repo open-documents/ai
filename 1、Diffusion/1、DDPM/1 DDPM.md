@@ -2,9 +2,13 @@
 
 本文介绍生成领域的一种重要范式：扩散模型。该论文并非首次提出扩散模型，但是其算法DDPM是扩散模型被广泛采用的一个奠基之作。
 
-首先定义
+先介绍文中涉及的符号定义：
 
-$L=\mathbb{E}_{q(x_0)} \log p_\theta(x_0) = \int q(x_0)logp_\theta(x_0)dx_0$ （）
+| 符号 | 说明 |
+| :---: | :---: |
+| $x_0$ | 真实的、清晰的原始数据 |
+|  |  |
+| $x_{0:T} = (x_0, x_1, ..., x_T)$ |  |
 
 # 一、扩散模型
 扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。其中：
@@ -24,7 +28,7 @@ $$
 
 $$
 \begin{aligned}
-&\mathbb{E}_{q(x_{0:T})} \Bigg[ 
+Loss = \mathbb{E}_{q(x_{0:T})} \Bigg[ 
 \underbrace{D_{\mathrm{KL}}(q(\mathbf{x}_T|\mathbf{x}_0) \,\|\, p(\mathbf{x}_T)) \vphantom{\sum_{t>1}}}_{\textstyle L_T} 
 + \underbrace{\sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))}_{\textstyle L_{t-1}} 
 - \underbrace{\log p_\theta(\mathbf{x}_0|\mathbf{x}_1) \vphantom{\sum_{t>1}}}_{\textstyle L_0} 
@@ -35,18 +39,9 @@ $$
 
 
 # 二、训练网络
+根据损失函数，可以得到各项解析式：
 
-
-$$
-\begin{aligned}
-& x_{0:T} = (x_0, x_1, ..., x_T)
-\\
-\\
-& p(x_T) = N(x_T; 0,I)
-\end{aligned}
-$$
-
-其中，$x_0$是真实的、清晰的原始数据，$x_1, x_2, ..., x_T$是逐步加噪后的数据。
+其中，$x_0$是，$x_1, x_2, ..., x_T$是逐步加噪后的数据。
 
 
 
@@ -86,6 +81,7 @@ $$
 
 
 ## 3、损失函数
+
 
 首先：
 
