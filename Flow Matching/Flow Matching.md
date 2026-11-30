@@ -12,8 +12,6 @@
 | $p_t(x)$ | 概率密度路径：时刻 $t$ 时的粒子概率密度。 |
 | $p_0(x)、p_1(x)$ | 初始时刻（$t=0$）的粒子概率密度 && 接近真实数据（$t=1$）概率密度 |
 
-
-
 ## 1、CNF && ODE
 CNF（连续归一化流，Continuous Normalizing Flow）是一种对速度场建模的连续时间模型，即$v_\theta(x, t)$，论文中记为$v_t(x)$。CNF通过ODE（常微分方程，Ordinary Differential Equation）定义一个流$\phi_t(x_0)$， ODE如下：
 
@@ -82,7 +80,7 @@ $$
 因此，论文进一步提出了条件流匹配损失函数：
 
 $$
-\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_t(x) - u_t(x;x_1)\|^2
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_t(x) - u_t(x | x_1)\|^2
 $$
 论文证明（引理2）：假设对于所有的$x \in \mathbb{R}^d$和$t \in [0, 1]$，都有$p_t(x) > 0$，那么，在相差一个与$\theta$无关的常数的意义下，$\mathcal{L}_{\mathrm{CFM}}$和$\mathcal{L}_{\mathrm{FM}}$相等，因此$\nabla_\theta \mathcal{L}_{\mathrm{FM}}(\theta) = \nabla_\theta \mathcal{L}_{\mathrm{CFM}}(\theta)$。
 
@@ -92,7 +90,7 @@ $$
 
 
 $$
-\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p(x_0)} \left\| v_\theta(t,\psi_t(x_0)) - \frac{d}{dt}\psi_t(x_0; x_1) \right\|^2
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p(x_0)} \left\| v_t(\psi_t(x_0 | x_1)) - \frac{d}{dt}\psi_t(x_0 | x_1) \right\|^2
 $$
 > 证明见附录中的"4、重参数化CFM"。
 # 三、构造路径
@@ -101,15 +99,15 @@ $$
 论文构造仿射路径：
 
 $$
-\psi_t(x_0 ; x_1) = \sigma_t(x_1)x_0 + \mu_t(x_1)
+\psi_t(x_0 | x_1) = \sigma_t(x_1)x_0 + \mu_t(x_1)
 $$
 
 有：
 
 $$
 \begin{align}
-u_t(x_0;x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) \\
-u_t(x;x_1)&= \frac{\sigma'_t(x_1)}{\sigma_t(x_1)} (x - \mu_t(x_1)) + \mu'_t(x_1)  
+u_t(x_0 | x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) \\
+u_t(x | x_1)&= \frac{\sigma'_t(x_1)}{\sigma_t(x_1)} (x - \mu_t(x_1)) + \mu'_t(x_1)  
 \end{align}
 $$
 等式5：通过$x_0$，得到训练标签速度场，用于重参数化CFM损失函数；
@@ -143,8 +141,8 @@ $$
 
 $$
 \begin{aligned}
-u_t(x_0;x_1) &= (x_1 - (1 - \sigma_{\min})x_0    \\
-u_t(x; x_1) &= \frac{x_1 - (1 - \sigma_{\min})x}{1 - (1 - \sigma_{\min})t}
+u_t(x_0 | x_1) &= (x_1 - (1 - \sigma_{\min})x_0    \\
+u_t(x | x_1) &= \frac{x_1 - (1 - \sigma_{\min})x}{1 - (1 - \sigma_{\min})t}
 \end{aligned}
 $$
 
@@ -154,7 +152,7 @@ $$
 损失函数：
 
 $$
-\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,q(x_1),p(x_0)} \left\| v_t(\psi_t(x_0)) - \big(x_1 - (1 - \sigma_{\min})x_0\big) \right\|^2
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,q(x_1),p(x_0)} \left\| v_t(\psi_t(x_0 | x_1) ) - \big(x_1 - (1 - \sigma_{\min})x_0\big) \right\|^2
 $$
 
 
@@ -187,9 +185,9 @@ $$
 $$
 \left\{
 \begin{aligned}
-\quad\frac{d}{dt}\phi_t(x)&=v_t\bigl(\phi_t(x)\bigr)\\[2pt]
+\quad\frac{d}{dt}\phi_t(x_0)&=v_t\bigl(\phi_t(x_0)\bigr)\\[2pt]
 \\
-\phi_0(x)&=x
+\phi_0(x_0)&=x_0
 \end{aligned}
 \right.
 
@@ -199,9 +197,9 @@ $$
 
 \left\{
 \begin{aligned}
-\quad \frac{d}{dt}\phi_t(x)&=\phi_t(x)\\[2pt]
+\quad \frac{d}{dt}\phi_t(x_0)&=\phi_t(x_0)\\[2pt]
 \\
-\phi_0(x)&=x
+\phi_0(x_0)&=x_0
 \end{aligned}
 \right.
 
@@ -209,7 +207,7 @@ $$
 \;\Longrightarrow\;
 \quad
 
-\phi_t(x)=e^{t}x
+\phi_t(x_0)=e^{t}x_0
 $$
 
 即：$t$ 时刻把整条直线拉伸$e^t$倍。
@@ -260,17 +258,19 @@ $$
 - $v_t(x)$：在时间$t$、位置$x$处的向量场，可以想象成流体的速度/流向；
 - $p_t(x)v_t(x)$：密度乘以速度，物理上叫“通量”（Flux），表示单位时间内有多少概率质量流过某个点；
 - $\frac{d}{dt}p_t(x)$：某一点密度随时间的变化率（局部变化）；
-- $div(… )$：散度（Divergence）。衡量空间中某一点的向量场是“发散”（散度为正），还是“汇聚”（散度为负）；
+- $\nabla \cdot$：散度（Divergence）。衡量空间中某一点的向量场是“发散”（散度为正），还是“汇聚”（散度为负）；
 
 连续性方程是CNF的数学底座。具体而言，如果$v_t(x)$和$p_t(x)$满足这个连续性方程，那么数学上就能绝对保证：用$v_t(x)$驱动流$ϕ_t$移动初始噪声$p_0$时，$t$时刻的概率分布精确等于期望的$p_t(x)$。
 
 ## 3、条件速度场 -> 边缘速度场
 1）前置设定与已知条件
 
-条件路径：假设对于每个固定的数据点$x_1$，都存在一个条件概率路径$p_t(x;x_1)$，并且它是由条件向量场$u_t(x;x_1)$生成的。据连续性方程，这满足：
+条件路径：假设对于每个固定的数据点$x_1$，都存在一个条件概率路径$p_t(x | x_1)$，并且它是由条件向量场$u_t(x | x_1)$生成的。据连续性方程，这满足：
 
 $$
-\frac{\partial}{\partial t} p_t(x;x_1) + \nabla \cdot \big( p_t(x;x_1) u_t(x;x_1) \big) = 0
+\begin{align}
+\frac{\partial}{\partial t} p_t(x | x_1) + \nabla \cdot \big( p_t(x | x_1) u_t(x | x_1) \big) = 0
+\end{align}
 $$
 
 边缘路径：我们的目标是边缘概率路径$p_t(x)=\int p_t(x|x_1)q(x_1)dx_1p_t(x)$。
@@ -278,28 +278,30 @@ $$
 待求目标：我们要找一个边缘向量场$u_t(x)$，使得它生成$p_t(x)$。也就是说，它必须满足边缘的连续性方程：
 
 $$
+\begin{align}
 \frac{\partial}{\partial t} p_t(x) + \nabla \cdot \big( p_t(x) u_t(x) \big) = 0
+\end{align}
 $$
 2）推导
 
-第一步：对边缘密度求时间导数。对$p_t(x)=\int p_t(x;x_1)q(x_1)dx_1p_t(x)$两边对时间$t$求导（假设）：
+第一步：对边缘密度求时间导数。对$p_t(x)=\int p_t(x | x_1)q(x_1)dx_1p_t(x)$两边对时间$t$求导（假设）：
 
 $$
 \begin{align}
 \frac{\partial}{\partial t}p_t(x) 
-&= \frac{\partial}{\partial t}\int p_t(x;x_1)q(x_1)dx_1 \nonumber \\
-&= \int \frac{\partial}{\partial t}p_t(x;x_1)q(x_1)dx_1 && \scriptstyle\text{交换积分与求导顺序} \nonumber \\
-&= \int - \nabla \cdot \big( p_t(x;x_1) u_t(x;x_1) \big)q(x_1)dx_1 && \scriptstyle\text{代入条件连续性方程} \nonumber \\
-&= -\nabla \cdot \left( \int p_t(x;x_1)u_t(x;x_1)q(x_1)dx_1 \right)  && \scriptstyle\text{因为散度算子 ∇⋅ 是关于 x 的，与积分变量 x1 无关} \nonumber \\
-&= -\nabla \cdot \left( p_t(x) \int u_t(x;x_1)\frac{p_t(x;x_1)q(x_1)}{p_t(x)}dx_1 \right) && \scriptstyle\text{乘以并除以 } p_t(x) 
+&= \frac{\partial}{\partial t}\int p_t(x | x_1)q(x_1)dx_1 \nonumber \\
+&= \int \frac{\partial}{\partial t}p_t(x | x_1)q(x_1)dx_1 && \scriptstyle\text{交换积分与求导顺序} \nonumber \\
+&= \int - \nabla \cdot \big( p_t(x | x_1) u_t(x | x_1) \big)q(x_1)dx_1 && \scriptstyle\text{代入条件连续性方程，即等式7} \nonumber \\
+&= -\nabla \cdot \left( \int p_t(x | x_1)u_t(x | x_1)q(x_1)dx_1 \right)  && \scriptstyle\text{因为散度算子 ∇⋅ 是关于 x 的，与积分变量 x1 无关} \nonumber \\
+&= -\nabla \cdot \left( p_t(x) \int u_t(x | x_1)\frac{p_t(x | x_1)q(x_1)}{p_t(x)}dx_1 \right) && \scriptstyle\text{乘以并除以 } p_t(x) 
 \end{align}
 $$
-对比，即可得到：
+对比等式8和等式9，即可得到：
 
 
 $$
 \begin{align}
-u_t(x) = \int u_t(x;x_1) \frac{p_t(x;x_1)q(x_1)}{p_t(x)} dx_1
+u_t(x) = \int u_t(x | x_1) \frac{p_t(x | x_1)q(x_1)}{p_t(x)} dx_1
 \end{align}
 $$
 
@@ -308,10 +310,10 @@ $$
 
 首先，作后续推导会用到的前置推导。
 
-1）某时刻，概率密度路径：
+1）某时刻，概率密度路径，根据全概率公式：
 
 $$
-p_t(x) = \int p_t(x;x_1)q(x_1)dx_1
+p_t(x) = \int p_t(x | x_1)q(x_1)dx_1
 $$
 2）
 
