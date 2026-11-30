@@ -96,10 +96,9 @@ $$
 \def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
 \begin{aligned}
 L
-&= \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut = \int q(x_0) \log p_\theta(x_0)  dx_0 \rowstrut \\
-&= \int q(x_0) \log \left[ \int q(x_{1:T}|x_0) \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \, dx_{1:T} \right] dx_0 && \scriptstyle\text{引入重要性采样分布} \\
-&= \int q(x_0) \log \left[ \mathbb{E}_{q(x_{1:T}|x_0)} \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 \\
-&\ge \int q(x_0) \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
+&= - \ \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut   \\
+
+&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \int q(x_0) \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] dx_0 && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
 &= \int q(x_0) \int q(x_{1:T}|x_0) \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) dx_{1:T} \, dx_0 \\
 &= \int q(x_{0:T}) \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) d(x_{0:T}) && \scriptstyle\text{合并积分测度} \\
 &= \mathbb{E}_{q(x_{0:T})} \left[ \log \left( p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4} \\
