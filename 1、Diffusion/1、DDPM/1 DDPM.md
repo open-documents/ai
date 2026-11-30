@@ -88,8 +88,8 @@ $$
 &=  -\log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \, dx_{1:T}  && \scriptstyle\text{引入重要性采样分布}   \\
 &= -\log \left[ \mathbb{E}_{q(x_{1:T}|x_0)} \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right]    \\
 &\le - \ \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \right) \right] && \scriptstyle\text{应用 Jensen 不等式，}\log\text{为凹函数} \\
-&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( p_\theta(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4}  \\
-&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = \text{ELBO}
+&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \left( p(x_T) \prod_{t=1}^T \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4}  \\
+&= - \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = \text{ELBO}
 \end{aligned}
 $$
 因此：
@@ -99,10 +99,9 @@ $$
 \begin{aligned}
 L
 &= - \ \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut   \\
-
-&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  \rowstrut    \\    
-&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
-&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = K&& \scriptstyle\text{将 }t=1\text{ 项单独拆出}
+&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  \rowstrut    \\    
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p_\theta(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = K&& \scriptstyle\text{将 }t=1\text{ 项单独拆出}
 \end{aligned}
 $$
 
@@ -114,15 +113,15 @@ $$
 \def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
 \begin{aligned}
 A
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \rowstrut \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1}, x_0)} \right) && \scriptstyle\text{利用前向马尔可夫性} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1},x_t, x_0)}{q(x_{t-1},x_0)}} \right) && \scriptstyle\text{利用贝叶斯公式，展开分母 } q(x_t|x_{t-1}, x_0) \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1} | x_t, x_0)q(x_t | x_0)q((x_0)}{q(x_{t-1} | x_0)q(x_0)}} \right)  \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t) \cdot q(x_{t-1}|x_0)}{q(x_{t-1}|x_t, x_0) \cdot q(x_t|x_0)} \right) && \scriptstyle\text{化简繁分数，将 } q(x_{t-1}|x_0) \text{ 翻至分子} \\
-&= \sum_{t=2}^T \log \left[ \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \cdot \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right] && \scriptstyle\text{分离为两个分式相乘} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{对数性质：乘积转求和} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \prod_{t=2}^T \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{求和转连乘} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \frac{q(x_1|x_0)}{q(x_T|x_0)} \right) && \scriptstyle\text{分子分母交叉裂项相消}
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \rowstrut \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1}, x_0)} \right) && \scriptstyle\text{利用前向马尔可夫性} \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{\frac{q(x_{t-1},x_t, x_0)}{q(x_{t-1},x_0)}} \right) && \scriptstyle\text{利用贝叶斯公式，展开分母 } q(x_t|x_{t-1}, x_0) \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{\frac{q(x_{t-1} | x_t, x_0)q(x_t | x_0)q((x_0)}{q(x_{t-1} | x_0)q(x_0)}} \right)  \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t) \cdot q(x_{t-1}|x_0)}{q(x_{t-1}|x_t, x_0) \cdot q(x_t|x_0)} \right) && \scriptstyle\text{化简繁分数，将 } q(x_{t-1}|x_0) \text{ 翻至分子} \\
+&= \sum_{t=2}^T \log \left[ \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \cdot \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right] && \scriptstyle\text{分离为两个分式相乘} \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{对数性质：乘积转求和} \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \prod_{t=2}^T \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{求和转连乘} \\
+&= \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \frac{q(x_1|x_0)}{q(x_T|x_0)} \right) && \scriptstyle\text{分子分母交叉裂项相消}
 \end{aligned}
 $$
 
@@ -136,13 +135,13 @@ $$
 $$
 \begin{aligned}
 K 
-&= -E_{q(x_{0:T})}   \left[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  \right]                                 （代入）  \\
+&= -E_{q(x_{0:T})}   \left[logp(x_T)  + log(\frac{p_\theta(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  \right]                                 （代入）  \\
 
-&= -E_{q(x_{0:T})}  \left[logp(x_T)  +  log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) \right]                                                          （合并第2项和第4项） \\
+&= -E_{q(x_{0:T})}  \left[logp_\theta(x_T)  +  log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  + \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) \right]                                                          （合并第2项和第4项） \\
 
-&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  +  \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  +  log(p(x_0|x_1)  \right]                                                       （第1项分母移到第3项中） \\
+&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  +  \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  +  log(p_\theta(x_0|x_1)  \right]                                                       （第1项分母移到第3项中） \\
 
-&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  \right]  - E_{q(x_{0:T})}  \left[ \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  \right] - E_{q(x_{0:T})}  \left[log(p(x_0|x_1)  \right]  
+&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  \right]  - E_{q(x_{0:T})}  \left[ \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  \right] - E_{q(x_{0:T})}  \left[log(p_\theta(x_0|x_1)  \right]  
 \end{aligned}
 $$
 
@@ -152,12 +151,13 @@ $$
 
 $$
 \begin{aligned}
-C 
-&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  \right] = E_{q(x_0,x_T)}  \left[log\frac{q(x_T|x_0)}{p(x_T)}  \right] \\
-&= E_{q(x_0)}E_{q(x_T|x_0)}[log\frac{q(x_T|x_0)}{p(x_T)}]  \\
-&= E_{q(x_0)}[D_{KL}(q(x_T|x_0)||p(x_T))]  \\
-&= E_{q(x_T,x_{T-1},...,x_1)}E_{q(x_0)}[D_{KL}(q(x_T|x_0)||p(x_T))]   \\
-&= E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))]
+C
+&= -E_{q(x_{0:T})} \left[\log\frac{p(x_T)}{q(x_T|x_0)}\right]
+ = E_{q(x_0,x_T)} \left[\log\frac{q(x_T|x_0)}{p(x_T)}\right] \\
+&= E_{q(x_0)}E_{q(x_T|x_0)} \left[\log\frac{q(x_T|x_0)}{p(x_T)}\right] \\
+&= E_{q(x_0)} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr] \\
+&= E_{q(x_T,x_{T-1},...,x_1)}E_{q(x_0)} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr] \\
+&= E_{q(x_{0:T})} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr]
 \end{aligned}
 $$
 
@@ -181,6 +181,28 @@ B
 &= E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))]
 \end{aligned}
 $$
+
+
+
+
+
+
+
+
+从而
+
+$$
+K = E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))] + E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))]
+$$
+
+
+
+
+
+
+
+## 4、
+
 于针对 $E_{q(x_1,x_2)}f(y) = E_{q(x_1)}E_{q(x_2|x_1)}f(y) = E_{q(x_2)}E_{q(x_1|x_2)}f(y)$ 的证明（因为在积分中被积可以写在积分的任意位置，不受自变量的影响，所以以f(y)代替：
 
 $E_{q(x_1,x_2)}f(y)$
@@ -196,29 +218,3 @@ $=\int q(x_1)[E_{q(x_2|x_1)}f(y)]dx_1$
 $=E_{q(x_1)}[E_{q(x_2|x_1)}f(y)]$
 
 $=E_{q(x_1)}E_{q(x_2|x_1)}f(y)$（写为）
-
-
--- --
-
-## 化简期望第三项
-
-C = $E_{q(x_{0:T})}[-log\frac{p(x_T)}{q(x_T|x_0)}]$
-
-$=E_{q(x_0,x_T)}[-log\frac{p(x_T)}{q(x_T|x_0)}]$
-
-$=E_{q(x_0,x_T)}[log\frac{q(x_T|x_0)}{p(x_T)}]$
-
-$=E_{q(x_0)}E_{q(x_T|x_0)}[log\frac{q(x_T|x_0)}{p(x_T)}]$
-
-$=E_{q(x_0)}[D_{KL}(q(x_T|x_0)||p(x_T))]$
-
-$=E_{q(x_T,x_{T-1},...,x_1)}E_{q(x_0)}[D_{KL}(q(x_T|x_0)||p(x_T))]$
-
-$=E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))]$
-
-
-
-
-从而
-
-K = $E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))] + E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))]$
