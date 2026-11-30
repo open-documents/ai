@@ -96,80 +96,52 @@ L
 &= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] && \scriptstyle\text{将 }t=1\text{ 项单独拆出}
 \end{aligned}
 $$
-基于此，损失函数：
+
+
+
+变形第三项：
 
 $$
-\begin{aligned}
-\log p(x_0) &= \log \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right] \\
-&\ge \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right] \\
-&= \int q(x_{1:T}|x_0) \log \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} dx_{1:T} \\
-&= \int q(x_{1:T}|x_0) \log \left[ \frac{p(x_T) \prod_{t=1}^T p(x_{t-1}|x_t)}{\prod_{t=1}^T q(x_t|x_{t-1})} \right] dx_{1:T} \\
-&= \int q(x_0) \int q(x_{1:T}|x_0) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] dx_{1:T} dx_0 \\
-&= \int q(x_{0:T}) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] d(x_{0:T})
-\end{aligned}
+B = \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})
 $$
 
 
 
-
+分母：
 
 $$
-\def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
-\begin{aligned}
-L
-&= \mathbb{E}_{q(x_0)} \left[\log p_\theta(x_0)\right] \rowstrut = \int q(x_0)\log p_\theta(x_0)\,dx_0 \rowstrut \\
-&= \int q(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0    && \scriptstyle\text{代入等式5}    \\
-&= \int q(x_{0:T}) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] d(x_{0:T})    \\
-&= \mathbb{E}_{q(x_{0:T})} \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]    \\
-&= E_{q(x_{0:T})}   \left[   \sum_{t=1}^T log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})   +  logp(x_T)\right]      \\
-&= E_{q(x_{0:T})}   \left[   log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})  + logp(x_T)  \right]
-\end{aligned}
+q(x_t|x_{t-1})
+=q(x_t|x_{t-1},x_0)
+
+=\frac{q(x_t,x_{t-1},x_0)}{q(x_{t-1},x_0)}
+
+=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)}\frac{q(x_t,x_0)}{q(x_0)}
+
+=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)} q(x_t|x_0)
 $$
 
-
-
-
-
-
-
-
-
--- -- 
-
-对第二项的化简。记 B = $\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})$
-
-分母项：$q(x_t|x_{t-1})$
-
-$=q(x_t|x_{t-1},x_0)$
-
-$=\frac{q(x_t,x_{t-1},x_0)}{q(x_{t-1},x_0)}$
-
-$=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)}\frac{q(x_t,x_0)}{q(x_0)}$
-
-$=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)} q(x_t|x_0)$
 
 从而
 
-B = $\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})q(x_{t-1}|x_0)}{q(x_{t-1}|x_t,x_0)q(x_t|x_0)})$
+$$
+B = \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})q(x_{t-1}|x_0)}{q(x_{t-1}|x_t,x_0)q(x_t|x_0)})
 
-$=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + \sum_{t=2}log(\frac{q(x_{t-1}|x_0)}{q(x_t|x_0)})$
+=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + \sum_{t=2}log(\frac{q(x_{t-1}|x_0)}{q(x_t|x_0)})
 
-$=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\prod_{t=2}\frac{q(x_{t-1}|x_0)}{q(x_t|x_0)})$
+=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\prod_{t=2}\frac{q(x_{t-1}|x_0)}{q(x_t|x_0)})
 
-$=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_{T-1}|x_0)}{q(x_T|x_0)}\frac{q(x_{T-2}|x_0)}{q(x_{T-1}|x_0)}\frac{q(x_{T-3}|x_0)}{q(x_{T-2}|x_0)})...\frac{q(x_2|x_0)}{q(x_3|x_0)}\frac{q(x_1|x_0)}{q(x_2|x_0)}$
+=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_{T-1}|x_0)}{q(x_T|x_0)}\frac{q(x_{T-2}|x_0)}{q(x_{T-1}|x_0)}\frac{q(x_{T-3}|x_0)}{q(x_{T-2}|x_0)})...\frac{q(x_2|x_0)}{q(x_3|x_0)}\frac{q(x_1|x_0)}{q(x_2|x_0)}
 
-$=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})$
+=\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  \\
 
+K = E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) - log(\frac{q(x_1|x_0)}{q(x_T|x_0)})-logp(x_T)]                                 （代入）
 
--- --
+=E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -logp(x_T)]                                                          （第1项和第3项合并）
 
-K = $E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) - log(\frac{q(x_1|x_0)}{q(x_T|x_0)})-logp(x_T)]$                                 （代入）
+=E_{q(x_{0:T})}[-log(p(x_0|x_1)  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -log\frac{p(x_T)}{q(x_T|x_0)}]                                                       （第1项分母移到第3项中） 
 
-$=E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -logp(x_T)]$                                                          （第1项和第3项合并）
-
-$=E_{q(x_{0:T})}[-log(p(x_0|x_1)  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -log\frac{p(x_T)}{q(x_T|x_0)}]$                                                       （第1项分母移到第3项中） 
-
-$=E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})] + E_{q(x_{0:T})}[-log\frac{p(x_T)}{q(x_T|x_0)}]$
+=E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})] + E_{q(x_{0:T})}[-log\frac{p(x_T)}{q(x_T|x_0)}]
+$$
 
 
 ## 化简期望第二项
