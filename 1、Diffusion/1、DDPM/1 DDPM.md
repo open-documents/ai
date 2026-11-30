@@ -95,13 +95,12 @@ $$
 因此：
 
 $$
-\def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
+\def\rowstrut{\vphantom{\mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]}}
 \begin{aligned}
-L
-&= - \ \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut   \\
-&\le -  \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  \rowstrut    \\    
-&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
-&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p_\theta(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]  = K&& \scriptstyle\text{将 }t=1\text{ 项单独拆出}
+L &= - \mathbb{E}_{q(x_0)} [\log p_\theta(x_0)] \rowstrut \\
+&\le - \mathbb{E}_{q(x_0)} \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] \\
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] \rowstrut \\
+&= - \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p_\theta(x_0|x_1)}{q(x_1|x_0)} + \textcolor{green}{\underbrace{\sum_{t=2}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_t|x_{t-1})}}_{\textstyle A}} \right] = K && \scriptstyle\text{将 } t=1 \text{ 项单独拆出}
 \end{aligned}
 $$
 
@@ -133,15 +132,15 @@ $$
 进而：
 
 $$
+\def\rowstrut{\vphantom{\left[ \sum_{t=2}^T \log \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right]}}
 \begin{aligned}
 K 
-&= -E_{q(x_{0:T})}   \left[logp(x_T)  + log(\frac{p_\theta(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  \right]                                 （代入）  \\
-
-&= -E_{q(x_{0:T})}  \left[logp_\theta(x_T)  +  log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  + \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) \right]                                                          （合并第2项和第4项） \\
-
-&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  +  \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  +  log(p_\theta(x_0|x_1)  \right]                                                       （第1项分母移到第3项中） \\
-
-&= -E_{q(x_{0:T})}  \left[log\frac{p(x_T)}{q(x_T|x_0)}  \right]  - E_{q(x_{0:T})}  \left[ \sum_{t=2}log(\frac{p_\theta(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  \right] - E_{q(x_{0:T})}  \left[log(p_\theta(x_0|x_1)  \right]  
+&= -E_{q(x_{0:T})} \left[ \log p(x_T) + \log\frac{p_\theta(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log\frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} + \log\frac{q(x_1|x_0)}{q(x_T|x_0)} \right] && \scriptstyle\text{(代入)} \\
+&= -E_{q(x_{0:T})} \left[ \log p(x_T) + \log\frac{p(x_0|x_1)}{q(x_T|x_0)} + \sum_{t=2}^T \log\frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right] && \scriptstyle\text{(合并第2项和第4项)} \\
+&= -E_{q(x_{0:T})} \left[ \log \frac{p(x_T)}{q(x_T|x_0)} + \sum_{t=2}^T \log\frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} + \log(p_\theta(x_0|x_1)) \right] && \scriptstyle\text{(第1项分母移到第3项中)} \\
+&= \textcolor{green}{\boxed{\underbrace{-E_{q(x_{0:T})} \left[ \log \frac{p(x_T)}{q(x_T|x_0)} \right]}_{\textstyle B}}} \rowstrut
+   \textcolor{green}{\boxed{\underbrace{-E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log\frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right]}_{\textstyle C}}}
+   - E_{q(x_{0:T})} \left[ \log(p_\theta(x_0|x_1)) \right]
 \end{aligned}
 $$
 
@@ -151,34 +150,29 @@ $$
 
 $$
 \begin{aligned}
-C
-&= -E_{q(x_{0:T})} \left[\log\frac{p(x_T)}{q(x_T|x_0)}\right]
- = E_{q(x_0,x_T)} \left[\log\frac{q(x_T|x_0)}{p(x_T)}\right] \\
-&= E_{q(x_0)}E_{q(x_T|x_0)} \left[\log\frac{q(x_T|x_0)}{p(x_T)}\right] \\
-&= E_{q(x_0)} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr] \\
-&= E_{q(x_T,x_{T-1},...,x_1)}E_{q(x_0)} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr] \\
-&= E_{q(x_{0:T})} \Bigl[ D_{KL}(q(x_T|x_0)\,\|\,p(x_T)) \Bigr]
+B
+&= -E_{q(x_{0:T})} \left[ \log \frac{p(x_T)}{q(x_T|x_0)} \right] = E_{q(x_{0:T})} \left[ \log \frac{q(x_T|x_0)}{p(x_T)} \right] \\
+&= E_{q(x_0)} E_{q(x_T|x_0)} \left[ \log \frac{q(x_T|x_0)}{p(x_T)} \right] && \scriptstyle\text{边缘化无关变量} \\
+&= E_{q(x_0)} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] && \scriptstyle\text{代入 KL 散度定义} \\
+&= E_{q(x_T, x_{T-1}, \dots, x_1)} E_{q(x_0)} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] && \scriptstyle\text{引入等于 1 的积分} \\
+&= E_{q(x_{0:T})} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] && \scriptstyle\text{写回全轨迹期望形式}
 \end{aligned}
 $$
-
-
-
-
 
 变形第二项：
 
 $$
+\def\rowstrut{\vphantom{\log\left(\frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t,x_0)}\right)}}
 \begin{aligned}
-B 
-&= E_{q(x_{0:T})}[\sum_{t=2}  log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})]  \\
-&= E_{q(x_{0:T})}[log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_{0:T})}[log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_{0:T})}[log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]   \\
-&= E_{q(x_0,x_1,x_2)}[log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_0,x_2,x_3)}[log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_0,x_{T-1},x_{T-2})}[log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]   \\
-&= \sum_{t=2} E_{q(x_0,x_{t-1},x_t)}[log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]   \\
-&= \sum_{t=2} E_{q(x_t,x_0)}E_{q(x_{t-1}|x_t,x_0)}[log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]  \\
-&= \sum_{t=2} E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
-&= \sum_{t=2} E_{q(x_T,...,x_{t+1},x_{t-1},...x_1)}E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
-&= \sum_{t=2} E_{q(x_{0:T})}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
-&= E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))]
+C
+&= -E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) \right]  \\
+&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right) \right]    \\
+&= E_{q(x_{0:T})} \left[ \log\frac{q(x_1|x_2, x_0)}{p(x_1|x_2)} \right] + \dots + E_{q(x_{0:T})} \left[ \log\frac{q(x_{T-1}|x_T, x_0)}{p(x_{T-1}|x_T)} \right]   \\
+&= \sum_{t=2}^T E_{q(x_0, x_{t-1}, x_t)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right] && \scriptstyle\text{(边缘化并改写为求和号)} \\
+&= \sum_{t=2}^T E_{q(x_0, x_t)} E_{q(x_{t-1}|x_t, x_0)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right] && \scriptstyle\text{(拆解联合分布)} \\
+&= \sum_{t=2}^T E_{q(x_0, x_t)} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] && \scriptstyle\text{(代入 KL 散度定义)} \\
+&= \sum_{t=2}^T E_{q(x_{0:T})} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] && \scriptstyle\text{(补全期望变量)} \\
+&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right]
 \end{aligned}
 $$
 
@@ -192,7 +186,7 @@ $$
 从而
 
 $$
-K = E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))] + E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))]
+K = E_{q(x_{0:T})}[D_{KL}(q(x_T|x_0)||p(x_T))] + E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))] +  E_{q(x_{0:T})}[-log(p(x_0|x_1)]
 $$
 
 
