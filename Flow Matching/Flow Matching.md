@@ -13,15 +13,13 @@
 | $p_0(x)、p_1(x)$ | 初始时刻（$t=0$）的粒子概率密度 && 接近真实数据（$t=1$）概率密度 |
 
 
-> 
-
 
 ## 1、CNF && ODE
-CNF（连续归一化流，Continuous Normalizing Flow）是一种对速度场建模的连续时间模型，即$v_\theta(x, t)$，论文中记为$v_t(x)$。CNF通过ODE（常微分方程，Ordinary Differential Equation）定义一个流$\phi_t(x)$， ODE如下：
+CNF（连续归一化流，Continuous Normalizing Flow）是一种对速度场建模的连续时间模型，即$v_\theta(x, t)$，论文中记为$v_t(x)$。CNF通过ODE（常微分方程，Ordinary Differential Equation）定义一个流$\phi_t(x_0)$， ODE如下：
 
 $$
 \begin{align}
-\frac{d}{dt}\phi_t(x_0) &= v_{\theta}(t,\phi_t(x_0))  
+\frac{d}{dt}\phi_t(x_0) &= v_t(\phi_t(x_0))  
 \\  \nonumber
 \\  
 \phi_0(x_0) &= x_0
@@ -35,7 +33,7 @@ $$
 基于ODE，当步长足够小、求解器精度足够高时，采用如下的步骤，即可得到一个近似从真实数据分布中采样的数据：
 
 - 从先验分布采样：从标准高斯分布中随机抽取一个纯噪声 $x_0∼N(0,I)$；
-- 送入 ODE 求解器：将$x_0$作为初始状态（t=0），利用训练好的神经网络$v_{\theta}(t,x)$作为导数，通过数值积分（如论文使用的 dopri5 自适应求解器，或简单的欧拉法、中点法）沿着时间$t$从0积分到1，求解器输出的最终状态$x_1=\phi_1(x_0)$即是一个近似服从真实数据分布的样本；
+- 送入 ODE 求解器：将$x_0$作为初始状态（t=0），利用训练好的神经网络$v_t(x)$作为导数，通过数值积分（如论文使用的 dopri5 自适应求解器，或简单的欧拉法、中点法）沿着时间$t$从0积分到1，求解器输出的最终状态$x_1=\phi_1(x_0)$即是一个近似服从真实数据分布的样本；
 ## 2、push-forward（前推）公式
 
 $$
@@ -45,11 +43,11 @@ p_t &= [\phi_t]_* p_0   \\
 [\phi_t]_* p_0(x) &= p_0(\phi_t^{-1}(x)) \det \left[ \frac{\partial \phi_t^{-1}}{\partial x}(x) \right]
 \end{align}
 $$
-等式3：前推公式。可以理解为，初始概率密度经过流$\phi_t(x)$后的概率密度；
+等式3：前推公式。可以理解为，初始概率密度经过流$\phi_t(x_0)$后的概率密度；
 
 等式4：已知初始时刻粒子的概率密度分布解析式 $p_0(x_0)$、流$\phi_t(x_0)$，给定$t$时刻粒子位置$x$，计算$t$时刻粒子的概率密度分布；
 
-前推公式本质上是概率论中的变量代换定理，不与CNF耦合。具体而言，对于一个可逆映射$T$（上述是$\phi_t(x)$）及随机变量$X \sim p_0$，如果$Y=T(X)$，则$Y$的概率密度即是等式4，即体积的伸缩（由雅可比行列式描述）必须被密度补偿，以保证总概率为1。
+前推公式本质上是概率论中的变量代换定理，不与CNF耦合。具体而言，对于一个可逆映射$T$（上述是$\phi_t(x_0)$）及随机变量$X \sim p_0$，如果$Y=T(X)$，则$Y$的概率密度即是等式4，即体积的伸缩（由雅可比行列式描述）必须被密度补偿，以保证总概率为1。
 
 基于前推公式，CNF即可将一个简单的先验分布（如标准高斯噪声）转化为复杂的数据分布。
 
@@ -69,7 +67,7 @@ $$
 流匹配（Flow matching，FM）的目标是通过网络拟合一个边缘速度场，来满足上述要求，损失函数为：
 
 $$
-\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t, p_t(x)} \|v_{\theta}(t, x) - u_t(x)\|^2
+\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t, p_t(x)} \|v_t(x) - u_t(x)\|^2
 $$
 
 
@@ -84,7 +82,7 @@ $$
 因此，论文进一步提出了条件流匹配损失函数：
 
 $$
-\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_\theta(t,x) - u_t(x;x_1)\|^2
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_t(x) - u_t(x;x_1)\|^2
 $$
 论文证明（引理2）：假设对于所有的$x \in \mathbb{R}^d$和$t \in [0, 1]$，都有$p_t(x) > 0$，那么，在相差一个与$\theta$无关的常数的意义下，$\mathcal{L}_{\mathrm{CFM}}$和$\mathcal{L}_{\mathrm{FM}}$相等，因此$\nabla_\theta \mathcal{L}_{\mathrm{FM}}(\theta) = \nabla_\theta \mathcal{L}_{\mathrm{CFM}}(\theta)$。
 
