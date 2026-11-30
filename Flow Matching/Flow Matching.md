@@ -315,9 +315,7 @@ $$
 $$
 p_t(x) = \int p_t(x | x_1)q(x_1)dx_1
 $$
-2）
-
-）FM
+2）FM
 
 $$
 \mathcal{L}_{\text{FM}}(\theta) 
@@ -331,7 +329,7 @@ $$
 第一项：
 $$
 \begin{aligned}
-\mathbb{E}_{t,p_t(x)}\|v_t(x)\|^2 &= \int  \|v_t(x)\|^2 p_t(x) dx dt = \int \|v_t(x)\|^2 p_t(x;x_1) q(x_1) dx_1 dx  dt = \mathbb{E}_{t,q(x_1), p_t(x|x_1)}\|v_t(x)\|^2  \\
+\mathbb{E}_{t,p_t(x)}\|v_t(x)\|^2 &= \int  \|v_t(x)\|^2 p_t(x) dx dt = \int \|v_t(x)\|^2 p_t(x | x_1) q(x_1) dx_1 dx  dt = \mathbb{E}_{t,q(x_1), p_t(x|x_1)}\|v_t(x)\|^2  \\
 \end{aligned}
 $$
 
@@ -343,21 +341,23 @@ $$
 \begin{aligned}
 \mathbb{E}_{t, p_t(x)} \langle v_t(x), u_t(x) \rangle 
 &=  \int \left\langle v_t(x), u_t(x) \right\rangle p_t(x) dx  dt && \scriptstyle  \\
-&= \int \left\langle v_t(x), \frac{\int u_t(x;x_1) p_t(x;x_1) q(x_1) dx_1}{p_t(x)} \right\rangle p_t(x) dx  dt && \scriptstyle\text{代入等式8}  \\
-&= \int \left\langle v_t(x), \int u_t(x;x_1) p_t(x;x_1) q(x_1) dx_1 \right\rangle dx dt \\
-&= \int \langle v_t(x), u_t(x;x_1) \rangle p_t(x;x_1) q(x_1) dx_1 dx dt \\
-&= \mathbb{E}_{t, q(x_1), p_t(x;x_1)} \langle v_t(x), u_t(x;x_1) \rangle
+&= \int \left\langle v_t(x), \frac{\int u_t(x | x_1) p_t(x | x_1) q(x_1) dx_1}{p_t(x)} \right\rangle p_t(x) dx  dt && \scriptstyle\text{代入等式10}  \\
+&= \int \left\langle v_t(x), \int u_t(x | x_1) p_t(x | x_1) q(x_1) dx_1 \right\rangle dx dt \\
+&= \int \langle v_t(x), u_t(x | x_1) \rangle p_t(x | x_1) q(x_1) dx_1 dx dt \\
+&= \mathbb{E}_{t, q(x_1), p_t(x | x_1)} \langle v_t(x), u_t(x | x_1) \rangle
 \end{aligned}
 $$
 
 
 
 
+
+故引理2得证。
 ## 4、重参数化CFM
 由ODE，即：
 
 $$
-\frac{d}{dt}\psi_t(x_0 ; x_1) = u_t(\psi_t(x_0 ; x_1) \ ;\, x_1)
+\frac{d}{dt}\psi_t(x_0 | x_1) = u_t(\psi_t(x_0 | x_1) \ | \ x_1)
 $$
 
 有：
@@ -366,16 +366,16 @@ $$
 $$
 \begin{aligned}
 \mathcal{L}_{\text{CFM}}(\theta) 
-&= \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_\theta(t,x) - u_t(x;x_1)\|^2   \\
-&= \mathbb{E}_{t, q(x_1), p(x_0)} \left\| v_\theta(t,\psi_t(x_0)) - \frac{d}{dt}\psi_t(x_0; x_1) \right\|^2
+&= \mathbb{E}_{t, q(x_1), p_t(x|x_1)} \|v_t(x) - u_t(x | x_1)\|^2   \\
+&= \mathbb{E}_{t, q(x_1), p(x_0)} \left\| v_\theta(t,\psi_t(x_0 | x_1)) - \frac{d}{dt}\psi_t(x_0 | x_1) \right\|^2
 \end{aligned}
 $$
 ## 5、条件速度场计算
 $$
 \begin{aligned}
-\psi_t(x_0 ; x_1) &= \sigma_t(x_1)x_0 + \mu_t(x_1)  \\ 
-\Rightarrow \quad \frac{d}{dt}\psi_t(x_0 ; x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) && \scriptstyle\text{两边对 } t \text{ 求导}    \\
-\Rightarrow \quad u_t(\psi_t(x_0 ; x_1) \mid x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) && \scriptstyle\text{代入 ODE，即 } \frac{d}{dt}\psi_t(x_0 ; x_1) = u_t(\psi_t(x_0 ; x_1) \mid x_1)
+\psi_t(x_0 | x_1) &= \sigma_t(x_1)x_0 + \mu_t(x_1)  \\ 
+\Rightarrow \quad \frac{d}{dt}\psi_t(x_0 | x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) && \scriptstyle\text{两边对 } t \text{ 求导}    \\
+\Rightarrow \quad u_t(\psi_t(x_0 | x_1) \mid x_1) &= \sigma_t'(x_1)x_0 + \mu_t'(x_1) && \scriptstyle\text{代入 ODE，即 } \frac{d}{dt}\psi_t(x_0 | x_1) = u_t(\psi_t(x_0 | x_1) \ | \ x_1)
 \end{aligned}
 $$
 
@@ -388,14 +388,12 @@ $$
 首先，令：
 
 $$
- x = \psi_t(x_0;x_1) \quad \Rightarrow  \ \  x_0 = \psi_t^{-1}(x;x_1) = \frac{x - \mu_t(x_1)}{\sigma_t(x_1)} \nonumber
+ x = \psi_t(x_0 | x_1) \quad \Rightarrow  \ \  x_0 = \psi_t^{-1}(x | x_1) = \frac{x - \mu_t(x_1)}{\sigma_t(x_1)} \nonumber
 $$
 
 
 有：
 $$
-\begin{align}
-u_t(x;x_1) &= \sigma_t'(x_1) \left( \frac{x - \mu_t(x_1)}{\sigma_t(x_1)} \right) + \mu_t'(x_1) \nonumber \\
-u_t(x | x_1) &= \frac{\sigma_t'(x_1)}{\sigma_t(x_1)} (x - \mu_t(x_1)) + \mu_t'(x_1) 
-\end{align}
+u_t(x | x_1) = \sigma_t'(x_1) \left( \frac{x - \mu_t(x_1)}{\sigma_t(x_1)} \right) + \mu_t'(x_1) \nonumber \\
+u_t(x | x_1) = \frac{\sigma_t'(x_1)}{\sigma_t(x_1)} (x - \mu_t(x_1)) + \mu_t'(x_1) 
 $$

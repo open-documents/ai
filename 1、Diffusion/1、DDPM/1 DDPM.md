@@ -4,7 +4,7 @@
 
 首先定义
 
-$L=\mathbb{E}_{q(x_0)} \log p_\theta(x_0) = \int q(x_0)logp_\theta(x_0)dx_0$ （来自Deep Unsupervised Learning using Nonequilibrium Thermodynamics. 2015
+$L=\mathbb{E}_{q(x_0)} \log p_\theta(x_0) = \int q(x_0)logp_\theta(x_0)dx_0$ （来自Deep Unsupervised Learning using Nonequilibrium Thermodynamics）
 
 # 一、扩散模型
 扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。
