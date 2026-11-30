@@ -104,7 +104,7 @@ $$
 $$
 \def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
 \begin{aligned}
-B 
+A
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \rowstrut \\
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1}, x_0)} \right) && \scriptstyle\text{利用前向马尔可夫性} \\
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1},x_t, x_0)}{q(x_{t-1},x_0)}} \right) && \scriptstyle\text{利用贝叶斯公式，展开分母 } q(x_t|x_{t-1}, x_0) \\
@@ -126,18 +126,22 @@ $$
 
 $$
 \begin{aligned}
-L &= E_{q(x_{0:T})}[log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})-logp(x_T)]                                 （代入）  \\
+L &= E_{q(x_{0:T})}[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  ]                                 （代入）  \\
 
-&=E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -logp(x_T)]                                                          （第1项和第3项合并） \\
+&=E_{q(x_{0:T})}[logp(x_T)  +  log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) ]                                                          （合并第2项和第4项） \\
 
-&=E_{q(x_{0:T})}[-log(p(x_0|x_1)  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -log\frac{p(x_T)}{q(x_T|x_0)}]                                                       （第1项分母移到第3项中） \\
+&=E_{q(x_{0:T})}[log\frac{p(x_T)}{q(x_T|x_0)}  +  \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})  +  log(p(x_0|x_1)]                                                       （第1项分母移到第3项中） \\
 
-&=E_{q(x_{0:T})}[-log(p(x_0|x_1)] + E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})] + E_{q(x_{0:T})}[-log\frac{p(x_T)}{q(x_T|x_0)}]  
+&= E_{q(x_{0:T})}[log\frac{p(x_T)}{q(x_T|x_0)}]  + E_{q(x_{0:T})}[\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})] + E_{q(x_{0:T})}[log(p(x_0|x_1)]  
 \end{aligned}
 $$
 
 
-## 化简期望第二项
+化简期望第二项：
+
+$$
+
+$$
 
 记 B = $E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})]$
 
