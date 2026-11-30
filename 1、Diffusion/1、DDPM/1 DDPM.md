@@ -23,7 +23,7 @@ $$
 - 逐步加噪方程：$q(\mathbf{x}_t|\mathbf{x}_{t-1}) := \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\mathbf{x}_{t-1}, \beta_t\mathbf{I})$
 - 方差调度参数（Variance Schedule）：$\beta_t​$控制每一步加多少噪声；
 
-> 
+> 阿
 对原始图像$x_0$逐步加噪到第$t$步，不用实际逐步加噪，可以通过下面公式快速得到：
 
 $$
