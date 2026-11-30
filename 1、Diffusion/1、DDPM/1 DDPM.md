@@ -7,23 +7,38 @@
 | 符号 | 说明 |
 | :---: | :---: |
 | $x_0$ | 真实的、清晰的原始数据 |
-|  |  |
-| $x_{0:T} = (x_0, x_1, ..., x_T)$ |  |
+| $x1, x2, ..., x_T$ | 逐步加噪后的数据 |
+| $x_{0:T} = (x_0, x_1, ..., x_T)$ | 初始数据 + 逐步加噪数据 |
 
 # 一、扩散模型
 扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。其中：
 
-1、前向过程：
+1、前向过程
 
 $$
 q(x_{1:T}|x_0)  = \prod_{t=1}^{T}q(x_t|x_{t-1})
 $$
 
-2、后向过程：
+
+- 逐步加噪方程：$q(\mathbf{x}_t|\mathbf{x}_{t-1}) := \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\mathbf{x}_{t-1}, \beta_t\mathbf{I})$
+- 方差调度参数（Variance Schedule）：$\beta_t​$控制每一步加多少噪声；
+
+对原始图像$x_0$逐步加噪到第$t$步，不用实际逐步加噪，可以通过下面公式快速得到：
+
+$$
+q(\mathbf{x}_t|\mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\mathbf{x}_0, (1 - \bar{\alpha}_t)\mathbf{I})
+$$
+
+2、后向过程
 
 $$
 p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
 $$
+
+其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ 
+
+
+
 损失函数如下：
 
 $$
@@ -41,7 +56,7 @@ $$
 # 二、训练网络
 根据损失函数，可以得到各项解析式：
 
-其中，$x_0$是，$x_1, x_2, ..., x_T$是逐步加噪后的数据。
+
 
 
 
