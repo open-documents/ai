@@ -32,9 +32,9 @@ $$
 $$
 \begin{align}
 log \ p_\theta(x_0)
-&= log \int p_\theta(x_{0:T}) \ dx_{1:T}    \nonumber \\
+&= log \int p_\theta(x_{0:T}) \ dx_{1:T}                                                                                                                                                 \nonumber   \\
 &= log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ dx_{1:T}    && \scriptstyle\text{乘/除前向过程}    \nonumber   \\
-&= log \ E_{q(x_{1:T}|x_0)}  \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}    \nonumber \\
+&= log \ E_{q(x_{1:T}|x_0)}  \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}                                                                                             \nonumber   \\
 &\ge E_{q(x_{1:T}|x_0)} \ log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}                 && \scriptstyle\text{根据Jensen不等式：对于凹函数\(f\)，有 \(f(\mathbb{E}[X]) \ge \mathbb{E}[f(X)]\)}    \nonumber \\
 \Rightarrow -log \ p_\theta(x_\theta) & \le E_{q(x_{1:T}|x_0)} \ \big[ -log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ \big]
 \end{align}
@@ -67,9 +67,9 @@ q(x_{0:T})
 &= q(x_{1:T}|x_0) \cdot q(x_0)                                                    \nonumber    \\
 &= q(x_{2:T}|x_0,x_1) \cdot q(x_1|x_0) \cdot q(x_0)            \nonumber    \\
 & \  ...                                                                                                   \nonumber    \\
-&= q(x_T|x_{0:T-1}) \cdot q(x_{T-1}|x_{0:T-2}) \ ... q(x_2|x_1, x_0) \cdot q(x_1|x_0) \cdot q(x_0)                                                              \nonumber     \\ 
+&= q(x_T|x_{0:T-1}) \cdot q(x_{T-1}|x_{0:T-2}) \ ... q(x_2|x_1, x_0) \cdot q(x_1|x_0) \cdot q(x_0)                                                              \nonumber   \\ 
 &= q(x_T|x_{T-1}) \cdot q(x_{T-1}|x_{T-2}) \ ... \ q(x_2|x_1) \cdot q(x_1|x_0) \cdot q(x_0)     && \scriptstyle\text{前向马尔可夫}   \nonumber  \\
-&= q(x_0)\prod_{t=1}^{T}q(x_t|x_{t-1})   \nonumber \\
+&= q(x_0)\prod_{t=1}^{T}q(x_t|x_{t-1})                                    \nonumber    \\
 
 \Rightarrow 
 q(x_{1:T}|x_0) &=  \frac{q(x_{0:T})}{q(x_0)} = \prod_{t=1}^{T}q(x_t|x_{t-1})
@@ -77,18 +77,17 @@ q(x_{1:T}|x_0) &=  \frac{q(x_{0:T})}{q(x_0)} = \prod_{t=1}^{T}q(x_t|x_{t-1})
 $$
 
 
-## 2、损失函数
+## 3、损失函数
 
 首先，根据全概率公式，有：
 
 $$
-\begin{aligned}
+\begin{align}
 p(x_0)                              
-&= \int p(x_{0:T})dx_{1:T}                                                               \\
-&= \int p(x_{0:T}) \frac{q(x_{1:T} | x_0)}{q(x_{1:T} | x_0)}dx_{1:T}                               \\
-&= \int q(x_{1:T} | x_0) \frac{p(x_{0:T})}{q(x_{1:T} | x_0)}dx_{1:T}      \\
-&= \int q(x_{1:T} | x_0)p(x_T)\prod_{t=1}^{T}\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})}dx_{1:T}
-\end{aligned}
+&= \int p(x_{0:T})dx_{1:T}                                                                                                                                                                                                             \nonumber   \\
+&= \int q(x_{1:T} | x_0) \frac{p(x_{0:T})}{q(x_{1:T} | x_0)}dx_{1:T}                                                          && \scriptstyle\text{乘/除前向过程}      \nonumber   \\
+&= \int q(x_{1:T} | x_0)p(x_T)\prod_{t=1}^{T}\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})}dx_{1:T}         && \scriptstyle\text{代入前/后向公式，即等式3、4}
+\end{align}
 $$
 基于此，损失函数：
 
@@ -96,9 +95,8 @@ $$
 \def\rowstrut{\vphantom{\int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0}}
 \begin{aligned}
 L
-&= \mathbb{E}_{q(x_0)} \left[\log p_\theta(x_0)\right] \rowstrut \\
-&= \int q(x_0)\log p_\theta(x_0)\,dx_0 \rowstrut \\
-&= \int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0 \\
+&= \mathbb{E}_{q(x_0)} \left[\log p_\theta(x_0)\right] \rowstrut = \int q(x_0)\log p_\theta(x_0)\,dx_0 \rowstrut \\
+&= \int q_\theta(x_0)\cdot\log\left[\int q(x_{1:T}|x_0)p(x_T)\cdot\prod_{t=1}^{T}\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}dx_{1:T}\right]dx_0    && \scriptstyle\text{代入等式5}    \\
 &\geq \int q(x_{0:T})\cdot\log\left[p(x_T)\frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})}\right]d(x_{0:T}) = K \rowstrut
 \end{aligned}
 $$
