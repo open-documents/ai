@@ -30,14 +30,14 @@ $$
 扩散模型建模
 
 $$
-\begin{aligned}
+\begin{align}
 log \ p_\theta(x_0)
-&= log \int p_\theta(x_{0:T}) \ dx_{1:T}  \\
-&= log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ dx_{1:T}  \\
-&= log \ E_{q(x_{1:T}|x_0)}  \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \\
-&\ge E_{q(x_{1:T}|x_0)} \ log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \\
+&= log \int p_\theta(x_{0:T}) \ dx_{1:T}    \nonumber \\
+&= log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ dx_{1:T}    && \scriptstyle\text{乘/除前向过程}    \nonumber   \\
+&= log \ E_{q(x_{1:T}|x_0)}  \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}    \nonumber \\
+&\ge E_{q(x_{1:T}|x_0)} \ log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}                 && \scriptstyle\text{根据Jensen不等式：对于凹函数\(f\)，有 \(f(\mathbb{E}[X]) \ge \mathbb{E}[f(X)]\)}    \nonumber \\
 \Rightarrow -log \ p_\theta(x_\theta) & \le E_{q(x_{1:T}|x_0)} \ \big[ -log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ \big]
-\end{aligned}
+\end{align}
 $$
 
 
@@ -53,30 +53,26 @@ p(x_{0:T})                                                                      
 &= p(x_{0:T-2}|x_{T-1},x_{T}) \cdot p(x_{T-1}|x_T) \cdot p(x_T)      \nonumber      \\
 & \ ...                  \nonumber     \\
 &= p(x_0|x_{1:T}) \cdot p(x_1|x_{2:T}) \cdot p(x_2|x_{3:T})...p(x_{T-1}|x_T) \cdot p(x_T)                           \nonumber    \\
-&= p(x_0|x_1) \cdot p(x_1|x_2) \cdot p(x_2|x_3)...p(x_{T-2}|x_{T-1}) \cdot p(x_{T-1}|x_T) \cdot p(x_T)  \ \ \ （逆向马尔可夫）    \nonumber    \\
+&= p(x_0|x_1) \cdot p(x_1|x_2) \cdot p(x_2|x_3)...p(x_{T-2}|x_{T-1}) \cdot p(x_{T-1}|x_T) \cdot p(x_T)  && \scriptstyle\text{逆向马尔可夫}   \nonumber    \\
 &= p(x_T)\prod_{t=1}^{T}p(x_{t-1}|x_{t})
 \end{align}
 $$
 
 
 ## 2、加噪/前向过程
-$$
-\begin{aligned}
-q(x_{0:T})                                                                                
-&= q(x_{1:T}|x_0) \cdot q(x_0)                                              \\
-&= q(x_{2:T}|x_0,x_1) \cdot q(x_1|x_0) \cdot q(x_0)              \\
-& \  ...                                                                                   \\
-&= q(x_T|x_{0:T-1}) \cdot q(x_{T-1}|x_{0:T-2}) \ ... q(x_2|x_1, x_0) \cdot q(x_1|x_0) \cdot q(x_0)                                               \\ 
-&= q(x_T|x_{T-1}) \cdot q(x_{T-1}|x_{T-2}) \ ... \ q(x_2|x_1) \cdot q(x_1|x_0) \cdot q(x_0)            \ \ \ \ \ \ \ \ \ \ \ \ （前向马尔可夫）  \\
-&= q(x_0)\prod_{t=1}^{T}q(x_t|x_{t-1})
-\end{aligned}
-$$
-进而有：
 
 $$
 \begin{align}
-q(x_{0:T}) / q(x_0) &= \prod_{t=1}^{T}q(x_t|x_{t-1})            \nonumber         \\
-\Rightarrow \ \ \ \ q(x_{1:T}|x_0) &= \prod_{t=1}^{T}q(x_t|x_{t-1})
+q(x_{0:T})                                                                                
+&= q(x_{1:T}|x_0) \cdot q(x_0)                                                    \nonumber    \\
+&= q(x_{2:T}|x_0,x_1) \cdot q(x_1|x_0) \cdot q(x_0)            \nonumber    \\
+& \  ...                                                                                                   \nonumber    \\
+&= q(x_T|x_{0:T-1}) \cdot q(x_{T-1}|x_{0:T-2}) \ ... q(x_2|x_1, x_0) \cdot q(x_1|x_0) \cdot q(x_0)                                                              \nonumber     \\ 
+&= q(x_T|x_{T-1}) \cdot q(x_{T-1}|x_{T-2}) \ ... \ q(x_2|x_1) \cdot q(x_1|x_0) \cdot q(x_0)     && \scriptstyle\text{前向马尔可夫}   \nonumber  \\
+&= q(x_0)\prod_{t=1}^{T}q(x_t|x_{t-1})   \nonumber \\
+
+\Rightarrow 
+q(x_{1:T}|x_0) &=  \frac{q(x_{0:T})}{q(x_0)} = \prod_{t=1}^{T}q(x_t|x_{t-1})
 \end{align}
 $$
 
@@ -89,7 +85,7 @@ $$
 \begin{aligned}
 p(x_0)                              
 &= \int p(x_{0:T})dx_{1:T}                                                               \\
-&= \int p(x_{0:T}) \frac{q(x_{1:T} | x_0)}{q(x_{1:T} | x_0)}dx_{1:T}      \\
+&= \int p(x_{0:T}) \frac{q(x_{1:T} | x_0)}{q(x_{1:T} | x_0)}dx_{1:T}                               \\
 &= \int q(x_{1:T} | x_0) \frac{p(x_{0:T})}{q(x_{1:T} | x_0)}dx_{1:T}      \\
 &= \int q(x_{1:T} | x_0)p(x_T)\prod_{t=1}^{T}\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})}dx_{1:T}
 \end{aligned}
