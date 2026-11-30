@@ -4,17 +4,38 @@
 
 首先定义
 
-$L=\mathbb{E}_{q(x_0)} \log p_\theta(x_0) = \int q(x_0)logp_\theta(x_0)dx_0$ （来自Deep Unsupervised Learning using Nonequilibrium Thermodynamics）
+$L=\mathbb{E}_{q(x_0)} \log p_\theta(x_0) = \int q(x_0)logp_\theta(x_0)dx_0$ （）
 
 # 一、扩散模型
-扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。
+扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。其中：
+
+1、前向过程：
 
 $$
-\begin{align}
-p(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p(x_{t-1}|x_{t})
-\end{align}
+q(x_{1:T}|x_0)  = \prod_{t=1}^{T}q(x_t|x_{t-1})
 $$
-其中：
+
+2、后向过程：
+
+$$
+p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
+$$
+损失函数如下：
+
+$$
+\begin{aligned}
+&\mathbb{E}_{q(x_{0:T})} \Bigg[ 
+\underbrace{D_{\mathrm{KL}}(q(\mathbf{x}_T|\mathbf{x}_0) \,\|\, p(\mathbf{x}_T)) \vphantom{\sum_{t>1}}}_{\textstyle L_T} 
++ \underbrace{\sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))}_{\textstyle L_{t-1}} 
+- \underbrace{\log p_\theta(\mathbf{x}_0|\mathbf{x}_1) \vphantom{\sum_{t>1}}}_{\textstyle L_0} 
+\Bigg]
+\end{aligned}
+$$
+
+
+
+# 二、训练网络
+
 
 $$
 \begin{aligned}
@@ -26,19 +47,6 @@ $$
 $$
 
 其中，$x_0$是真实的、清晰的原始数据，$x_1, x_2, ..., x_T$是逐步加噪后的数据。
-
-扩散模型建模
-
-$$
-\begin{align}
-log \ p_\theta(x_0)
-&= log \int p_\theta(x_{0:T}) \ dx_{1:T}                                                                                                                                                 \nonumber   \\
-&= log \int q(x_{1:T}|x_0) \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ dx_{1:T}    && \scriptstyle\text{乘/除前向过程}    \nonumber   \\
-&= log \ E_{q(x_{1:T}|x_0)}  \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}                                                                                             \nonumber   \\
-&\ge E_{q(x_{1:T}|x_0)} \ log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)}                 && \scriptstyle\text{应用Jensen不等式：对于凹函数\(f\)，有 \(f(\mathbb{E}[X]) \ge \mathbb{E}[f(X)]\)}    \nonumber \\
-\Rightarrow -log \ p_\theta(x_\theta) & \le E_{q(x_{1:T}|x_0)} \ \big[ -log \frac{p_\theta(x_{0:T})}{q(x_{1:T}|x_0)} \ \big]
-\end{align}
-$$
 
 
 
@@ -175,34 +183,19 @@ C
 &= E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right]
 \end{aligned}
 $$
-从而
+从而得证：
 
 $$
-K = \underbrace{E_{q(x_{0:T})} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] \vphantom{\sum_{t=2}^T}}_{\textstyle L_T} 
-  + \underbrace{E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right]}_{\textstyle L_{t-1}} 
-  + \underbrace{E_{q(x_{0:T})} \left[ -\log(p(x_0|x_1)) \right] \vphantom{\sum_{t=2}^T}}_{\textstyle L_0}
+\def\rowstrut{\vphantom{\left[ \sum_{t=2}^T D_{KL} \right]}}
+\begin{aligned}
+K 
+&= E_{q(x_{0:T})} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] \rowstrut 
+ + E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] \rowstrut
+ + E_{q(x_{0:T})} \left[ -\log(p(x_0|x_1)) \right] \\[2ex]
+&= \mathbb{E}_{q(x_{0:T})} \bigg[ 
+\underbrace{D_{\mathrm{KL}}(q(\mathbf{x}_T|\mathbf{x}_0) \,\|\, p(\mathbf{x}_T)) \vphantom{\sum_{t>1}}}_{\textstyle L_T} 
++ \underbrace{\sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))}_{\textstyle L_{t-1}} 
+- \underbrace{\log p_\theta(\mathbf{x}_0|\mathbf{x}_1) \vphantom{\sum_{t>1}}}_{\textstyle L_0} 
+\bigg]
+\end{aligned}
 $$
-
-
-
-
-
-
-
-## 4、
-
-于针对 $E_{q(x_1,x_2)}f(y) = E_{q(x_1)}E_{q(x_2|x_1)}f(y) = E_{q(x_2)}E_{q(x_1|x_2)}f(y)$ 的证明（因为在积分中被积可以写在积分的任意位置，不受自变量的影响，所以以f(y)代替：
-
-$E_{q(x_1,x_2)}f(y)$
-
-$=\int\int q(x_1,x_2)f(y)dx_1dx_2$
-
-$=\int\int q(x_1)q(x_2|x_1)f(y)dx_1dx_2$
-
-$=\int q(x_1)dx_1[\int q(x_2|x_1)f(y)dx_2]$
-
-$=\int q(x_1)[E_{q(x_2|x_1)}f(y)]dx_1$
-
-$=E_{q(x_1)}[E_{q(x_2|x_1)}f(y)]$
-
-$=E_{q(x_1)}E_{q(x_2|x_1)}f(y)$（写为）
