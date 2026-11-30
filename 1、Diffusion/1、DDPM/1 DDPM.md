@@ -91,16 +91,7 @@ p(x_0)
 $$
 基于此，损失函数：
 
-$$
-\begin{aligned}
-\log p(x_0) &= \log \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right] \\
-&\ge \mathbb{E}_{q(x_{1:T}|x_0)} \left[ \log \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right] \\
-&= \int q(x_{1:T}|x_0) \log \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} dx_{1:T} \\
-&= \int q(x_{1:T}|x_0) \log \left[ \frac{p(x_T) \prod_{t=1}^T p(x_{t-1}|x_t)}{\prod_{t=1}^T q(x_t|x_{t-1})} \right] dx_{1:T} \\
-&= \int q(x_0) \int q(x_{1:T}|x_0) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] dx_{1:T} dx_0 \\
-&= \int q(x_{0:T}) \log \left[ p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] d(x_{0:T})
-\end{aligned}
-$$
+
 
 
 
