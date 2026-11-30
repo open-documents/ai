@@ -137,10 +137,17 @@ L &= E_{q(x_{0:T})}[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2
 $$
 
 
-化简期望第二项：
+变形第二项：
 
 $$
-
+\begin{aligned}
+B 
+&= E_{q(x_{0:T})}[\sum_{t=2}  log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})]  \\
+&= E_{q(x_{0:T})}[log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_{0:T})}[log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_{0:T})}[log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]   \\
+&= E_{q(x_0,x_1,x_2)}[log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_0,x_2,x_3)}[log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_0,x_{T-1},x_{T-2})}[log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]   \\
+&= \sum_{t=2} E_{q(x_0,x_{t-1},x_t)}[log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]   \\
+&= \sum_{t=2} E_{q(x_t,x_0)}E_{q(x_{t-1}|x_t,x_0)}[-log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]
+\end{aligned}
 $$
 
 记 B = $E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})]$
