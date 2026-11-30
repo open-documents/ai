@@ -13,7 +13,7 @@
 # 一、扩散模型
 扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。其中：
 
-1、前向过程
+## 1、前向过程
 
 $$
 q(x_{1:T}|x_0)  = \prod_{t=1}^{T}q(x_t|x_{t-1})
@@ -23,13 +23,20 @@ $$
 - 逐步加噪方程：$q(\mathbf{x}_t|\mathbf{x}_{t-1}) := \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\mathbf{x}_{t-1}, \beta_t\mathbf{I})$
 - 方差调度参数（Variance Schedule）：$\beta_t​$控制每一步加多少噪声；
 
+> 
 对原始图像$x_0$逐步加噪到第$t$步，不用实际逐步加噪，可以通过下面公式快速得到：
 
 $$
 q(\mathbf{x}_t|\mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\mathbf{x}_0, (1 - \bar{\alpha}_t)\mathbf{I})
 $$
 
-2、后向过程
+
+其中，$\alpha_t := 1 - \beta_t \quad \text{and} \quad \bar{\alpha}_t := \prod_{s=1}^t \alpha_s$
+
+
+
+
+## 2、后向过程
 
 $$
 p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
@@ -39,7 +46,7 @@ $$
 
 
 
-损失函数如下：
+## 3、损失函数
 
 $$
 \begin{aligned}
@@ -51,7 +58,15 @@ Loss = \mathbb{E}_{q(x_{0:T})} \Bigg[
 \end{aligned}
 $$
 
+其中：
 
+$$
+\begin{align}
+q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) &= \mathcal{N}(\mathbf{x}_{t-1}; \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0), \tilde{\beta}_t\mathbf{I}) \\
+\text{where} \quad \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) &:= \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t}\mathbf{x}_0 + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \\
+\tilde{\beta}_t &:= \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t}\beta_t
+\end{align}
+$$
 
 # 二、训练网络
 根据损失函数，可以得到各项解析式：
