@@ -107,12 +107,13 @@ $$
 B 
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \rowstrut \\
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1}, x_0)} \right) && \scriptstyle\text{利用前向马尔可夫性} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1}|x_t, x_0)q(x_t|x_0)}{q(x_{t-1}|x_0)}} \right) && \scriptstyle\text{将 } q(x_t|x_{t-1})\text{ 按贝叶斯公式展开} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t) \cdot q(x_{t-1}|x_0)}{q(x_{t-1}|x_t, x_0) \cdot q(x_t|x_0)} \right) && \scriptstyle\text{整理分母，将 }q(x_{t-1}|x_0)\text{翻上去} \\
-&= \sum_{t=2}^T \log \left[ \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \cdot \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right] && \scriptstyle\text{将括号拆分为两部分} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{对数拆解为求和} \\
+&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1},x_t, x_0)}{q(x_{t-1},x_0)}} \right) && \scriptstyle\text{利用贝叶斯公式，展开分母 } q(x_t|x_{t-1}, x_0) \\
+&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{\frac{q(x_{t-1} | x_t, x_0)q(x_t | x_0)q((x_0)}{q(x_{t-1} | x_0)q(x_0)}} \right)  \\
+&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t) \cdot q(x_{t-1}|x_0)}{q(x_{t-1}|x_t, x_0) \cdot q(x_t|x_0)} \right) && \scriptstyle\text{化简繁分数，将 } q(x_{t-1}|x_0) \text{ 翻至分子} \\
+&= \sum_{t=2}^T \log \left[ \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \cdot \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right] && \scriptstyle\text{分离为两个分式相乘} \\
+&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{对数性质：乘积转求和} \\
 &= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \prod_{t=2}^T \frac{q(x_{t-1}|x_0)}{q(x_t|x_0)} \right) && \scriptstyle\text{求和转连乘} \\
-&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \frac{q(x_1|x_0)}{q(x_T|x_0)} \right) && \scriptstyle\text{裂项相消}
+&= \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) + \log \left( \frac{q(x_1|x_0)}{q(x_T|x_0)} \right) && \scriptstyle\text{分子分母交叉裂项相消}
 \end{aligned}
 $$
 
@@ -125,7 +126,7 @@ $$
 
 $$
 \begin{aligned}
-L &= E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) - log(\frac{q(x_1|x_0)}{q(x_T|x_0)})-logp(x_T)]                                 （代入）  \\
+L &= E_{q(x_{0:T})}[log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})-logp(x_T)]                                 （代入）  \\
 
 &=E_{q(x_{0:T})}[-log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  - \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) -logp(x_T)]                                                          （第1项和第3项合并） \\
 
