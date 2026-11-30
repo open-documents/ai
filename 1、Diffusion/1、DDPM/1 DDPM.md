@@ -102,7 +102,16 @@ $$
 变形第三项：
 
 $$
-B = \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})
+\begin{aligned}
+B 
+&= \sum_{t=2}^T   log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1})})                     \\
+&= \sum_{t=2}^T   log(\frac{p(x_{t-1}|x_{t})}{q(x_t|x_{t-1},x_0)})            \\
+&= \sum_{t=2}^T   log(\frac{p(x_{t-1}|x_{t})}           {\frac{q(x_t,x_{t-1},x_0)}{q(x_{t-1},x_0)}})         
+
+=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)}\frac{q(x_t,x_0)}{q(x_0)}
+
+=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)} q(x_t|x_0)
+\end{aligned}
 $$
 
 
@@ -111,13 +120,7 @@ $$
 
 $$
 q(x_t|x_{t-1})
-=q(x_t|x_{t-1},x_0)
 
-=\frac{q(x_t,x_{t-1},x_0)}{q(x_{t-1},x_0)}
-
-=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)}\frac{q(x_t,x_0)}{q(x_0)}
-
-=\frac{q(x_{t-1}|x_t,x_0)}{q(x_{t-1}|x_0)} q(x_t|x_0)
 $$
 
 
