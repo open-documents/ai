@@ -93,7 +93,7 @@ L
 &= \int q(x_{0:T}) \log \left( \frac{p(x_{0:T})}{q(x_{1:T}|x_0)} \right) d(x_{0:T}) && \scriptstyle\text{合并积分测度} \\
 &= \mathbb{E}_{q(x_{0:T})} \left[ \log \left( p(x_T) \prod_{t=1}^T \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right) \right] && \scriptstyle\text{代入前/后向公式，即等式3、4} \\
 &= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \sum_{t=1}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right]   \\
-&= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] = K && \scriptstyle\text{将 }t=1\text{ 项单独拆出}
+&= \mathbb{E}_{q(x_{0:T})} \left[ \log p(x_T) + \log \frac{p(x_0|x_1)}{q(x_1|x_0)} + \sum_{t=2}^T \log \frac{p(x_{t-1}|x_t)}{q(x_t|x_{t-1})} \right] = ELBO && \scriptstyle\text{将 }t=1\text{ 项单独拆出}
 \end{aligned}
 $$
 
@@ -126,7 +126,7 @@ $$
 
 $$
 \begin{aligned}
-L &= E_{q(x_{0:T})}[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  ]                                 （代入）  \\
+ELBO &= E_{q(x_{0:T})}[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) + log(\frac{q(x_1|x_0)}{q(x_T|x_0)})  ]                                 （代入）  \\
 
 &=E_{q(x_{0:T})}[logp(x_T)  +  log(\frac{p(x_0|x_1)}{q(x_T|x_0)})  + \sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}) ]                                                          （合并第2项和第4项） \\
 
@@ -135,6 +135,21 @@ L &= E_{q(x_{0:T})}[logp(x_T)  + log(\frac{p(x_0|x_1)}{q(x_1|x_0)})  + \sum_{t=2
 &= E_{q(x_{0:T})}[log\frac{p(x_T)}{q(x_T|x_0)}]  + E_{q(x_{0:T})}[\sum_{t=2}log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})] + E_{q(x_{0:T})}[log(p(x_0|x_1)]  
 \end{aligned}
 $$
+
+
+
+变形第一项：
+
+$$
+\begin{aligned}
+C 
+&= E_{q(x_{0:T})}[log\frac{p(x_T)}{q(x_T|x_0)}]  \\
+&= E_{q(x_0,x_T)}[-log\frac{p(x_T)}{q(x_T|x_0)}]
+\end{aligned}
+$$
+
+
+
 
 
 变形第二项：
@@ -147,30 +162,15 @@ B
 &= E_{q(x_0,x_1,x_2)}[log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_0,x_2,x_3)}[log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_0,x_{T-1},x_{T-2})}[log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]   \\
 &= \sum_{t=2} E_{q(x_0,x_{t-1},x_t)}[log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]   \\
 &= \sum_{t=2} E_{q(x_t,x_0)}E_{q(x_{t-1}|x_t,x_0)}[log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]  \\
-&= \sum_{t=2} E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))
+&= \sum_{t=2} E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
+&= \sum_{t=2} E_{q(x_T,...,x_{t+1},x_{t-1},...x_1)}E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
+&= \sum_{t=2} E_{q(x_{0:T})}D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))  \\
+&= E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0) \ || \ p(x_{t-1}|x_{t}))]
 \end{aligned}
 $$
 
-记 B = $E_{q(x_{0:T})}[\sum_{t=2}-log(\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)})]$
 
-$=E_{q(x_{0:T})}[-log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_{0:T})}[-log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_{0:T})}[-log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]$   
-
-$=E_{q(x_0,x_1,x_2)}[-log\frac{p(x_1|x_2)}{q(x_1|x_2,x_0)}] + E_{q(x_0,x_2,x_3)}[-log\frac{p(x_2|x_3)}{q(x_2|x_3,x_0)}] + ... + E_{q(x_0,x_{T-1},x_{T-2})}[-log\frac{p(x_{T-1}|x_{T})}{q(x_{T-1}|x_T,x_0)}]$          （对
-
-$=\sum_{t=2} E_{q(x_0,x_{t-1},x_t)}[-log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]$
-
-$=\sum_{t=2} E_{q(x_t,x_0)}E_{q(x_{t-1}|x_t,x_0)}[-log\frac{p(x_{t-1}|x_{t})}{q(x_{t-1}|x_t,x_0)}]$
-
-$=\sum_{t=2} E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))$
-
-$=\sum_{t=2} E_{q(x_T,...,x_{t+1},x_{t-1},...x_1)}E_{q(x_t,x_0)}D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))$
-
-$=\sum_{t=2} E_{q(x_{0:T})}D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))$
-
-$=E_{q(x_{0:T})}[\sum_{t=2} D_{KL}(q(x_{t-1}|x_t,x_0)||p(x_{t-1}|x_{t}))]$
-
-
-对于针对 $E_{q(x_1,x_2)}f(y) = E_{q(x_1)}E_{q(x_2|x_1)}f(y) = E_{q(x_2)}E_{q(x_1|x_2)}f(y)$ 的证明（因为在积分中被积可以写在积分的任意位置，不受自变量的影响，所以以f(y)代替：
+于针对 $E_{q(x_1,x_2)}f(y) = E_{q(x_1)}E_{q(x_2|x_1)}f(y) = E_{q(x_2)}E_{q(x_1|x_2)}f(y)$ 的证明（因为在积分中被积可以写在积分的任意位置，不受自变量的影响，所以以f(y)代替：
 
 $E_{q(x_1,x_2)}f(y)$
 
