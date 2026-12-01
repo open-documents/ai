@@ -84,6 +84,8 @@ $$
 
 
 ## 2、$L_{t-1}$
+去噪过程学习正态分布，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
+
 因为$q(x_{t-1}|x_t,x_0)$为正态分布，又选择去噪过程为学习的正态分布，由两正态分布间KL散度闭式解，得到：
 
 
