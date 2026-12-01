@@ -45,7 +45,7 @@ $$
 p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
 $$
 
-其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。可以理解（非实际训练）为输入当前带噪图像$x_t$，网络预测略微减小噪声后的图像分布中心$\mu_\theta$，即图像分布中心从纯噪声中心不断向真实数据分布中心移动，从而最终得到干净图像。
+其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。可以理解（非实际训练）为输入当前带噪图像$x_t$，网络预测略微减小噪声后的图像分布中心$\mu_\theta$，图像分布中心不断向真实数据分布（流型）移动，从而最终得到干净图像。
 
 > 去噪过程公式推导见附录中的"2、去噪/逆向过程"。
 
@@ -103,9 +103,11 @@ $$
 ## 2、$L_{t-1}$
 从第一章知道，去噪过程逐步移除高斯噪声，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
 
-因为$q(x_{t-1}|x_t,x_0)$、$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t)$均为正态分布，由两正态分布间KL散度闭式解，得到：
+因$q(x_{t-1}|x_t,x_0)$、$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t)$均为正态分布，根据两多维高斯分布的KL散度计算公式，得到$L_{t-1}$的闭式解：
 
-
+$$
+L_{t-1} = \mathbb{E}_{q(x_{0:T})} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
+$$
 
 
 
