@@ -13,7 +13,7 @@
 # 一、扩散模型
 扩散模型是一种潜变量模型，并不直接对初始数据集分布$p(x_0)$建模，而是通过定义一个前向加噪的马尔可夫链，并对具备马尔可夫链性质反向去噪过程建模，从而构建生成过程中的联合分布。其中：
 
-## 1、前向过程
+## 1、加噪过程
 
 $$
 q(x_{1:T}|x_0)  = \prod_{t=1}^{T}q(x_t|x_{t-1})
@@ -33,10 +33,10 @@ $$
 
 其中，$\alpha_t := 1 - \beta_t \quad \text{and} \quad \bar{\alpha}_t := \prod_{s=1}^t \alpha_s$
 
-> 前向过程公式推导见附录中的"1、加噪/前向过程"。
+> 加噪过程公式推导见附录中的"1、加噪/前向过程"。
 
 
-## 2、后向过程
+## 2、去噪过程
 
 $$
 p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
@@ -44,7 +44,11 @@ $$
 
 其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。
 
-> 后向过程公式推导见附录中的"2、去噪/逆向过程"。
+> 去噪过程公式推导见附录中的"2、去噪/逆向过程"。
+
+
+
+
 
 
 
@@ -84,7 +88,7 @@ $$
 
 
 ## 2、$L_{t-1}$
-从第一章知道，，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
+从第一章知道，去噪过程逐步移除高斯噪声，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
 
 因为$q(x_{t-1}|x_t,x_0)$为正态分布，又选择去噪过程为学习的正态分布，由两正态分布间KL散度闭式解，得到：
 
