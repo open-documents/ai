@@ -109,7 +109,7 @@ $$
 L_{t-1} =\mathbb{E}_{\mathbf{x}_0 \sim q(\mathbf{x}_0), \mathbf{x}_t \sim q(\mathbf{x}_t|\mathbf{x}_0)} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
 $$
 
-> 闭式解推导过程见附录的"4、$L_{t-1}$推导"。
+> 闭式解推导过程见附录的"5、推导$L_{t-1}$"。
 
 
 
@@ -356,8 +356,15 @@ $$
 \begin{align*}
 D_{KL} 
 &= \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2) \\
+\Rightarrow 
+D_{KL}
 &= \frac{1}{2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\sigma_t^2\mathbf{I})^{-1} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{代入 }\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \Sigma \\
 &= \frac{1}{2\sigma_t^2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{化简单位矩阵的逆} \\
-&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 && \scriptstyle\text{转为 L2 范数平方}
+&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 + C&& \scriptstyle\text{转为 L2 范数平方}  \\
+
+\Rightarrow
+L_{t-1} 
+&= \sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))  \\
+&= \mathbb{E}_{\mathbf{x}_0 \sim q(\mathbf{x}_0), \mathbf{x}_t \sim q(\mathbf{x}_t|\mathbf{x}_0)} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
 \end{align*}
 $$
