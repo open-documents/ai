@@ -134,7 +134,7 @@ where  \quad \quad
 $$
 
 
-# 三、训练模型
+# 三、训练模型 && 生成图像
 理论上通过第二章各模块，得到对应精确匹配标签，即可进行模型训练，但是在实践中，发现使用如下损失函数，效果更好：
 
 $$
@@ -149,6 +149,43 @@ $$
 - $t>1$时：
 
 论文看来，$L_{t-1}$前的权重项在$t$很小（早期去噪）时，前面的系数极大，在$t$很大（晚期去噪）时，系数极小。这导致网络在早期（去很少的噪声）时 Loss 很大，晚期（去很大的噪声）时 Loss 很小。从而导致网络专注于学习如何去除那微小的简单噪声，而忽略了困难的大噪声。去掉权重后，变相地降低$t$很小时的 Loss 权重，从而让网络同样学习如何去除困难噪声。
+
+基于损失函数，得到训练过程、生成图像过程如下：
+
+1）训练模型
+
+- 从真实数据集中随机采样一个批次（Batch）的干净图像$x_0$；
+
+在 11 到 TT 之间随机采样一个时间步 tt。
+
+从标准正态分布中随机采样与图像同维度的噪声 ϵ∼N(0,I)ϵ∼N(0,I)。
+
+根据前向过程的重参数化公式，构造带噪图像：xt=αˉtx0+1−αˉtϵxt​=αˉt​
+​x0​+1−αˉt​
+​ϵ。
+
+将 xtxt​ 和 tt 输入给神经网络 ϵθϵθ​，计算预测噪声与真实噪声的均方误差（MSE）：Loss=∥ϵ−ϵθ(xt,t)∥2Loss=∥ϵ−ϵθ​(xt​,t)∥2。
+
+反向传播计算梯度，更新网络参数 θθ，重复上述步骤直到收敛。
+
+2）生成图像
+
+从标准正态分布中随机采样一个纯噪声图像 xT∼N(0,I)xT​∼N(0,I)。
+
+设置时间步从 TT 递减循环到 11（即 t=T,T−1,…,1t=T,T−1,…,1）：
+
+    将当前图像 xtxt​ 和时间 tt 输入训练好的神经网络，得到预测噪声 ϵθ(xt,t)ϵθ​(xt​,t)。
+
+    根据去噪公式计算上一时刻的均值：μθ=1αt(xt−βt1−αˉtϵθ(xt,t))μθ​=αt​
+    ​1​(xt​−1−αˉt​
+    ​βt​​ϵθ​(xt​,t))。
+
+    如果 t>1t>1，则从标准正态分布中采样一个随机噪声 zz，并加上方差项，得到上一步图像：xt−1=μθ+σtzxt−1​=μθ​+σt​z。
+
+    如果 t=1t=1，则直接无噪声输出最终均值作为干净图像：x0=μθx0​=μθ​。
+
+输出最终生成的干净图像 x0x0​（通常需从 [−1,1][−1,1] 映射回 [0,255][0,255] 的像素范围）。
+
 # 附录
 
 ## 1、加噪/前向过程
@@ -378,13 +415,12 @@ $$
 $$
 \begin{align*}
 L_{t-1} &= \mathbb{E}_q \left[ \frac{1}{2\sigma_t^2} \left\| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] + C \\
-&\Rightarrow \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \tilde{\boldsymbol{\mu}}_t \left( \mathbf{x}_t, \frac{1}{\sqrt{\bar{\alpha}_t}}(\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}) \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{代入 } \mathbf{x}_0 \text{ 与 } \mathbf{x}_t \text{ 的关系} \\
-&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \left( \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t}\mathbf{x}_0 + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{展开 } \tilde{\boldsymbol{\mu}}_t \text{ 的表达式} \\
-&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \left( \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t} \cdot \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}}{\sqrt{\bar{\alpha}_t}} + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{将 } \mathbf{x}_0 \text{ 代入展开式} \\
+&\Rightarrow \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \tilde{\boldsymbol{\mu}}_t \left( \mathbf{x}_t, \frac{1}{\sqrt{\bar{\alpha}_t}}(\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}) \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{代入 } \mathbf{x}_0 \text{ 与 } \mathbf{x}_t \text{ 的关系}, \mathbf{x}_0 = \frac{1}{\sqrt{\bar{\alpha}_t}} (\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}) \\
+&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \left( \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t} \cdot \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}}{\sqrt{\bar{\alpha}_t}} + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{代入 } \mathbf{x}_0 \text{ 到后验分布均值} \\
 &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon} \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] && \scriptstyle\text{合并 } \mathbf{x}_t \text{ 项，化简 } \tilde{\boldsymbol{\mu}}_t \\
-&\Rightarrow \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \right) && \scriptstyle\text{重参数化网络预测目标} \\
-L_{t-1} - C &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon} \right) - \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon}_\theta \right) \right\|^2 \right] && \scriptstyle\text{将预测均值代入 } L_{t-1} \\
+\Rightarrow L_{t-1} - C &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon} \right) - \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon}_\theta \right) \right\|^2 \right] 
+&& \scriptstyle \text{人为定义重参数化目标} \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \right) \text{，并将其代入 } L_{t-1} \\
 &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \frac{\beta_t}{\sqrt{\alpha_t}\sqrt{1 - \bar{\alpha}_t}} (\boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta) \right\|^2 \right] && \scriptstyle\text{提取公因式并相减抵消 } \mathbf{x}_t \\
-&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^2}{2\sigma_t^2\alpha_t(1 - \bar{\alpha}_t)} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right] + C && \scriptstyle\text{系数平方并展开 } \mathbf{x}_t \text{，得到最终损失 (Eq. 12)}
+&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^2}{2\sigma_t^2\alpha_t(1 - \bar{\alpha}_t)} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right] + C 
 \end{align*}
 $$
