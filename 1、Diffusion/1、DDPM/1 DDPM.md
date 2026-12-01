@@ -42,14 +42,9 @@ $$
 p_\theta(x_{0:T})  = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}|x_{t})
 $$
 
-其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。
+其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。可以理解为
 
 > 去噪过程公式推导见附录中的"2、去噪/逆向过程"。
-
-
-
-
-
 
 
 ## 3、损失函数
