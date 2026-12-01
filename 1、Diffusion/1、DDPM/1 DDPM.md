@@ -199,14 +199,14 @@ $$
 \def\rowstrut{\vphantom{\log\left(\frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t,x_0)}\right)}}
 \begin{aligned}
 C
-&= -E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{p(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) \right]  \\
-&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right) \right]    \\
-&= E_{q(x_{0:T})} \left[ \log\frac{q(x_1|x_2, x_0)}{p(x_1|x_2)} \right] + \dots + E_{q(x_{0:T})} \left[ \log\frac{q(x_{T-1}|x_T, x_0)}{p(x_{T-1}|x_T)} \right]   \\
-&= \sum_{t=2}^T E_{q(x_0, x_{t-1}, x_t)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right] && \scriptstyle\text{边缘化并改写为求和号} \\
-&= \sum_{t=2}^T E_{q(x_0, x_t)} E_{q(x_{t-1}|x_t, x_0)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p(x_{t-1}|x_t)} \right] && \scriptstyle\text{拆解联合分布} \\
-&= \sum_{t=2}^T E_{q(x_0, x_t)} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] && \scriptstyle\text{代入 KL 散度定义} \\
-&= \sum_{t=2}^T E_{q(x_{0:T})} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] && \scriptstyle\text{补全期望变量} \\
-&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right]
+&= -E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{p_\theta(x_{t-1}|x_t)}{q(x_{t-1}|x_t, x_0)} \right) \right]  \\
+&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T \log \left( \frac{q(x_{t-1}|x_t, x_0)}{p_\theta(x_{t-1}|x_t)} \right) \right]    \\
+&= E_{q(x_{0:T})} \left[ \log\frac{q(x_1|x_2, x_0)}{p_\theta(x_1|x_2)} \right] + \dots + E_{q(x_{0:T})} \left[ \log\frac{q(x_{T-1}|x_T, x_0)}{p_\theta(x_{T-1}|x_T)} \right]   \\
+&= \sum_{t=2}^T E_{q(x_0, x_{t-1}, x_t)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p_\theta(x_{t-1}|x_t)} \right] && \scriptstyle\text{边缘化并改写为求和号} \\
+&= \sum_{t=2}^T E_{q(x_0, x_t)} E_{q(x_{t-1}|x_t, x_0)} \left[ \log\frac{q(x_{t-1}|x_t, x_0)}{p_\theta(x_{t-1}|x_t)} \right] && \scriptstyle\text{拆解联合分布} \\
+&= \sum_{t=2}^T E_{q(x_0, x_t)} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p_\theta(x_{t-1}|x_t)) \right] && \scriptstyle\text{代入 KL 散度定义} \\
+&= \sum_{t=2}^T E_{q(x_{0:T})} \left[ D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p_\theta(x_{t-1}|x_t)) \right] && \scriptstyle\text{补全期望变量} \\
+&= E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p_\theta(x_{t-1}|x_t)) \right]
 \end{aligned}
 $$
 从而得证：
@@ -216,8 +216,8 @@ $$
 \begin{aligned}
 K 
 &= E_{q(x_{0:T})} \left[ D_{KL}(q(x_T|x_0) \,\|\, p(x_T)) \right] \rowstrut 
- + E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p(x_{t-1}|x_t)) \right] \rowstrut
- + E_{q(x_{0:T})} \left[ -\log(p(x_0|x_1)) \right] \\[2ex]
+ + E_{q(x_{0:T})} \left[ \sum_{t=2}^T D_{KL}(q(x_{t-1}|x_t, x_0) \,\|\, p_\theta(x_{t-1}|x_t)) \right] \rowstrut
+ + E_{q(x_{0:T})} \left[ -\log_\theta(p(x_0|x_1)) \right] \\[2ex]
 &= \mathbb{E}_{q(x_{0:T})} \bigg[ 
 \underbrace{D_{\mathrm{KL}}(q(\mathbf{x}_T|\mathbf{x}_0) \,\|\, p(\mathbf{x}_T)) \vphantom{\sum_{t>1}}}_{\textstyle L_T} 
 + \underbrace{\sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))}_{\textstyle L_{t-1}} 
