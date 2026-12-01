@@ -344,14 +344,16 @@ $$
 
 
 ## 5、推导$L_{t-1}$
-根据概率论，如果两个多元高斯分布$\mathcal{N}(\boldsymbol{\mu}_1, \Sigma)$、$\mathcal{N}(\boldsymbol{\mu}_2, \Sigma)$协方差矩阵$\Sigma$相同，则它们之间的 KL 散度只与它们均值的欧氏距离有关：
+根据概率论，两个多元高斯分布$\mathcal{N}(\boldsymbol{\mu}_1, \Sigma)$、$\mathcal{N}(\boldsymbol{\mu}_2, \Sigma)$的KL散度计算公式如下：
 
 $$
-D_{KL} = \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)
+D_{KL} = \frac{1}{2} \left[ \underbrace{(\boldsymbol{\mu}_p - \boldsymbol{\mu}_q)^T \Sigma_p^{-1} (\boldsymbol{\mu}_p - \boldsymbol{\mu}_q)}_{\scriptstyle\text{均值差异项}} + \underbrace{\text{tr}(\Sigma_p^{-1} \Sigma_q)}_{\scriptstyle\text{迹(Trace)项}} - \underbrace{d}_{\scriptstyle\text{维度}} + \underbrace{\ln \frac{\det \Sigma_p}{\det \Sigma_q}}_{\scriptstyle\text{行列式项}} \right]
 $$
 
-进而：
+- 真实分布$q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0)$：均值为$\tilde{\boldsymbol{\mu}}_t$，方差为$\Sigma_q$；
+- 预测分布$p_\theta(x_{t-1}|x_t)$：均值为$\boldsymbol{\mu}_\theta$，方差为$\Sigma_p$；
 
+考虑论文提到的两种预测分布方差$\beta_t$、$\tilde{\beta}_t$，前者在$D_{KL}$中的后三项
 $$
 \begin{align*}
 D_{KL} 
@@ -360,7 +362,7 @@ D_{KL}
 D_{KL}
 &= \frac{1}{2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\sigma_t^2\mathbf{I})^{-1} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{代入 }\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \Sigma \\
 &= \frac{1}{2\sigma_t^2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{化简单位矩阵的逆} \\
-&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 + C&& \scriptstyle\text{转为 L2 范数平方}  \\
+&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 && \scriptstyle\text{转为 L2 范数平方}  \\
 
 \Rightarrow
 L_{t-1} 
