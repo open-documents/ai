@@ -82,7 +82,7 @@ $$
 
 
 
-# 二、训练网络
+# 二、损失函数
 下面逐项拆解损失函数中的三部分。
 
 
@@ -120,11 +120,20 @@ L_{t-1} = \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^
 $$
 
 > 重参数化损失函数推导过程见""。
+## 3、$L_0$
+在$L_{t-1}$的计算过程中，网络输出均值各维度为浮点数，但是在最后一步，即从$x_1$生成$x_0$，$x_0$是真实图像，网络输出均值各维度需要是0到255的整数，为此，论文通过下面的公式：
 
+
+
+# 三、训练模型
+$$
+L_{\text{simple}}(\theta) := \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right]
+$$
 
 
 
 # 附录
+
 ## 1、加噪/前向过程
 
 $$
