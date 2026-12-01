@@ -79,12 +79,12 @@ $$
 ## 1、$L_T$
 
 
-尽管加噪过程的$\beta_t$可以学习（如VAE中），论文中将其设置为固定值。因此，1）$q(x_T|x_0)$分布确定：经过$T$步加噪后，为标准正态分布；2）$p(x_T)$分布确定，为标准正态分布。因此$L_T$中无可学习参数。
+尽管加噪过程的$\beta_t$可以学习（如VAE中），论文中将其设置为固定值。进而，1）$q(x_T|x_0)$分布确定：经过$T$步加噪后，为标准正态分布；2）$p(x_T)$分布确定，为纯噪声，为标准正态分布。因此$L_T$中无可学习参数。
 
 
 
 ## 2、$L_{t-1}$
-去噪过程学习正态分布，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
+从第一章知道，，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
 
 因为$q(x_{t-1}|x_t,x_0)$为正态分布，又选择去噪过程为学习的正态分布，由两正态分布间KL散度闭式解，得到：
 
