@@ -109,7 +109,7 @@ $$
 L_{t-1} =\mathbb{E}_{\mathbf{x}_0 \sim q(\mathbf{x}_0), \mathbf{x}_t \sim q(\mathbf{x}_t|\mathbf{x}_0)} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
 $$
 
-> 闭式解推导过程见附录的""。
+> 闭式解推导过程见附录的"4、$L_{t-1}$推导"。
 
 
 
@@ -147,7 +147,7 @@ $$
 - $t=1$时：
 - $t>1$时：
 
-论文看来，$L_{t-1}$前的权重项在$t$很小（早期去噪）时，前面的系数极大，在#$tt 很大（晚期去噪）时，系数极小。这导致网络在早期（去很少的噪声）时 Loss 很大，晚期（去很大的噪声）时 Loss 很小。网络会严重偏科，专注于怎么去除那一点点微小的噪声，而忽略了困难的大噪声
+论文看来，$L_{t-1}$前的权重项在$t$很小（早期去噪）时，前面的系数极大，在$t$很大（晚期去噪）时，系数极小。这导致网络在早期（去很少的噪声）时 Loss 很大，晚期（去很大的噪声）时 Loss 很小。从而导致网络专注于学习如何去除那微小的简单噪声，而忽略了困难的大噪声。去掉权重后，变相地降低$t$很小时的 Loss 权重，从而让网络同样学习如何去除困难噪声。
 # 附录
 
 ## 1、加噪/前向过程
@@ -302,7 +302,11 @@ $$
 
 
 
-## 4、
+
+
+
+
+## 4、推导后验分布闭式解
 $$
 \begin{align*}
 q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) &= \frac{q(\mathbf{x}_t|\mathbf{x}_{t-1}, \mathbf{x}_0)q(\mathbf{x}_{t-1}|\mathbf{x}_0)}{q(\mathbf{x}_t|\mathbf{x}_0)} && \scriptstyle\text{贝叶斯定理} \\
@@ -334,5 +338,26 @@ $$
 \Rightarrow \tilde{\boldsymbol{\mu}}_t &= \tilde{\beta}_t\left(\frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}}\right) && \scriptstyle\text{移项求均值} \\
 &= \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t \cdot \frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t \cdot \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}} && \scriptstyle\text{代入 } \tilde{\beta}_t \\
 &= \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1-\bar{\alpha}_t}\mathbf{x}_0 && \scriptstyle\text{化简得到最终结果}
+\end{align*}
+$$
+
+
+
+## 5、推导$L_{t-1}$
+根据概率论，如果两个多元高斯分布$\mathcal{N}(\boldsymbol{\mu}_1, \Sigma)$、$\mathcal{N}(\boldsymbol{\mu}_2, \Sigma)$协方差矩阵$\Sigma$相同，则它们之间的 KL 散度只与它们均值的欧氏距离有关：
+
+$$
+D_{KL} = \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)
+$$
+
+进而：
+
+$$
+\begin{align*}
+D_{KL} 
+&= \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2) \\
+&= \frac{1}{2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\sigma_t^2\mathbf{I})^{-1} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{代入 }\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \Sigma \\
+&= \frac{1}{2\sigma_t^2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{化简单位矩阵的逆} \\
+&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 && \scriptstyle\text{转为 L2 范数平方}
 \end{align*}
 $$
