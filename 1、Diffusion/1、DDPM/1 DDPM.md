@@ -121,8 +121,16 @@ $$
 
 > 重参数化损失函数推导过程见""。
 ## 3、$L_0$
-在$L_{t-1}$的计算过程中，网络输出均值各维度为浮点数，但是在最后一步，即从$x_1$生成$x_0$，$x_0$是真实图像，网络输出均值各维度需要是0到255的整数，为此，论文通过下面的公式：
+在整个去噪过程中，网络输出的均值各维度都为浮点数。但是，在最后一步，为了计算离散数据（图像）概率$L_0$，为此，论文引入如下公式：
 
+$$
+\begin{aligned}
+p_\theta(\mathbf{x}_0|\mathbf{x}_1) &= \prod_{i=1}^D \int_{\delta_-(x_0^i)}^{\delta_+(x_0^i)} \mathcal{N}(x; \mu_\theta^i(\mathbf{x}_1, 1), \sigma_1^2) \, dx  \\
+where  \quad \quad
+\delta_+(x) &= \begin{cases} \infty & \text{if } x = 1 \\ x + \frac{1}{255} & \text{if } x < 1 \end{cases} \qquad  \\
+\delta_-(x) &= \begin{cases} -\infty & \text{if } x = -1 \\ x - \frac{1}{255} & \text{if } x > -1 \end{cases} \nonumber
+\end{aligned}
+$$
 
 
 # 三、训练模型
