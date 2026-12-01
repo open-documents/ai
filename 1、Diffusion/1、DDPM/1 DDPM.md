@@ -33,7 +33,7 @@ $$
 
 其中，$\alpha_t := 1 - \beta_t \quad \text{and} \quad \bar{\alpha}_t := \prod_{s=1}^t \alpha_s$
 
-> 加噪过程公式推导见附录中的"1、加噪/前向过程"。
+> 加噪过程公式推导见附录的"1、加噪/前向过程"。
 
 
 ## 2、去噪过程
@@ -47,7 +47,7 @@ $$
 
 其中，$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t))$ ，通过网络拟合去噪过程。可以理解（非实际训练）为输入当前带噪图像$x_t$，网络预测略微减小噪声后的图像分布中心$\mu_\theta$，图像分布中心不断向真实数据分布（流型）移动，从而最终得到干净图像。
 
-> 去噪过程公式推导见附录中的"2、去噪/逆向过程"。
+> 去噪过程公式推导见附录的"2、去噪/逆向过程"。
 
 
 ## 3、损失函数
@@ -65,7 +65,7 @@ Loss = \mathbb{E}_{q(x_{0:T})} \Bigg[
 \end{aligned}
 $$
 
-其中：
+其中后验分布为：
 
 $$
 \begin{aligned}
@@ -78,11 +78,8 @@ $$
 
 
 
-
-
-
-
-# 二、损失函数
+> 损失函数$Loss$的推导见附录的"3、推导损失函数"；后验分布的推导见附录的"推导后验分布闭式解"。
+# 二、损失函数分解
 下面逐项拆解损失函数中的三部分。
 
 
@@ -113,13 +110,17 @@ $$
 
 
 
+
+
+
+
 2）重参数化损失函数：
 
 $$
 L_{t-1} = \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^2}{2\sigma_t^2 \alpha_t (1 - \bar{\alpha}_t)} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right]
 $$
 
-> 重参数化损失函数推导过程见""。
+> 重参数化损失函数推导过程见附录的""。
 ## 3、$L_0$
 在整个去噪过程中，网络输出的均值各维度都为浮点数。但是，在最后一步，为了计算离散数据（图像）概率$L_0$，为此，论文通过如下公式计算$L_0$：
 
@@ -184,7 +185,7 @@ $$
 
 
 
-## 3、损失函数
+## 3、推导损失函数
 
 
 首先：
@@ -350,23 +351,36 @@ $$
 D_{KL} = \frac{1}{2} \left[ \underbrace{(\boldsymbol{\mu}_p - \boldsymbol{\mu}_q)^T \Sigma_p^{-1} (\boldsymbol{\mu}_p - \boldsymbol{\mu}_q)}_{\scriptstyle\text{均值差异项}} + \underbrace{\text{tr}(\Sigma_p^{-1} \Sigma_q)}_{\scriptstyle\text{迹(Trace)项}} - \underbrace{d}_{\scriptstyle\text{维度}} + \underbrace{\ln \frac{\det \Sigma_p}{\det \Sigma_q}}_{\scriptstyle\text{行列式项}} \right]
 $$
 
-- 真实分布$q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0)$：均值为$\tilde{\boldsymbol{\mu}}_t$，方差为$\Sigma_q$；
+- 真实分布$q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0)$：均值为$\tilde{\boldsymbol{\mu}}_t$，方差为$\Sigma_q$（文中为$\tilde{\beta}_t$）；
 - 预测分布$p_\theta(x_{t-1}|x_t)$：均值为$\boldsymbol{\mu}_\theta$，方差为$\Sigma_p$；
 
-考虑论文提到的两种预测分布方差$\beta_t$、$\tilde{\beta}_t$，前者在$D_{KL}$中的后三项
+考虑论文提到的两种预测分布方差$\beta_t$、$\tilde{\beta}_t$，采用前者，则$D_{KL}$中的后三项与$\theta$无关，记为C。进而，有：
 $$
 \begin{align*}
 D_{KL} 
-&= \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2) \\
+&= \frac{1}{2} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \Sigma^{-1} (\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2) + C\\
 \Rightarrow 
 D_{KL}
-&= \frac{1}{2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\sigma_t^2\mathbf{I})^{-1} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{代入 }\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \Sigma \\
-&= \frac{1}{2\sigma_t^2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) && \scriptstyle\text{化简单位矩阵的逆} \\
-&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 && \scriptstyle\text{转为 L2 范数平方}  \\
+&= \frac{1}{2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\sigma_t^2\mathbf{I})^{-1} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) +C && \scriptstyle\text{代入 }\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \Sigma\\
+&= \frac{1}{2\sigma_t^2} (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta)^T (\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta) +C&& \scriptstyle\text{化简单位矩阵的逆} \\
+&= \frac{1}{2\sigma_t^2} \|\tilde{\boldsymbol{\mu}}_t - \boldsymbol{\mu}_\theta\|^2 + C&& \scriptstyle\text{转为 L2 范数平方}  \\
 
 \Rightarrow
 L_{t-1} 
-&= \sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t))  \\
+&= \sum_{t>1} D_{\mathrm{KL}}(q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) \,\|\, p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t)) +C \\
 &= \mathbb{E}_{\mathbf{x}_0 \sim q(\mathbf{x}_0), \mathbf{x}_t \sim q(\mathbf{x}_t|\mathbf{x}_0)} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
+\end{align*}
+$$
+
+
+
+## 6、推导损失函数重参数化
+$$
+\begin{align*}
+L_{t-1} &= \mathbb{E}_q \left[ \frac{1}{2\sigma_t^2} \left\| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \right\|^2 \right] + C  \\
+&\Rightarrow \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \tilde{\boldsymbol{\mu}}_t \left( \mathbf{x}_t(\mathbf{x}_0, \boldsymbol{\epsilon}), \frac{1}{\sqrt{\bar{\alpha}_t}}(\mathbf{x}_t(\mathbf{x}_0, \boldsymbol{\epsilon}) - \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}) \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t(\mathbf{x}_0, \boldsymbol{\epsilon}), t) \right\|^2 \right] && \scriptstyle\text{代入 } \mathbf{x}_0 \text{ 与 } \mathbf{x}_t \text{ 的关系} \\
+&= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{1}{2\sigma_t^2} \left\| \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t(\mathbf{x}_0, \boldsymbol{\epsilon}) - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon} \right) - \boldsymbol{\mu}_\theta(\mathbf{x}_t(\mathbf{x}_0, \boldsymbol{\epsilon}), t) \right\|^2 \right] && \scriptstyle\text{化简前向真实均值 (Eq. 10)} \\
+&\Rightarrow \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \right) && \scriptstyle\text{重参数化网络预测均值 (Eq. 11)} \\
+L_{t-1} &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^2}{2\sigma_t^2\alpha_t(1 - \bar{\alpha}_t)} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right] + C && \scriptstyle\text{代入并合并，得到最终损失 (Eq. 12)}
 \end{align*}
 $$
