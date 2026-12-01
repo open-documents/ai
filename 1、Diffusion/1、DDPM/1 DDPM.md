@@ -63,12 +63,15 @@ $$
 其中：
 
 $$
-\begin{align}
+\begin{aligned}
 q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) &= \mathcal{N}(\mathbf{x}_{t-1}; \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0), \tilde{\beta}_t\mathbf{I}) \\
-\text{where} \quad \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) &:= \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t}\mathbf{x}_0 + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \\
-\tilde{\beta}_t &:= \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t}\beta_t
-\end{align}
+\text{where} \quad 
+\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) &= \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1 - \bar{\alpha}_t}\mathbf{x}_0 + \frac{\sqrt{\alpha_t}(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\mathbf{x}_t \\
+\tilde{\beta}_t &= \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t}\beta_t
+\end{aligned}
 $$
+
+
 
 # 二、训练网络
 根据损失函数，可以得到各项解析式：
@@ -261,5 +264,28 @@ q(\mathbf{x}_{t-1}|\mathbf{x}_t, \mathbf{x}_0) &= \frac{q(\mathbf{x}_t|\mathbf{x
 &= \exp\left(-\frac{1}{2}\left[\frac{(\mathbf{x}_t - \sqrt{\alpha_t}\mathbf{x}_{t-1})^2}{\beta_t} + \frac{(\mathbf{x}_{t-1} - \sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0)^2}{1-\bar{\alpha}_{t-1}}\right]\right) && \scriptstyle\text{指数相加} \\
 &= \exp\left(-\frac{1}{2}\left[\left(\frac{\alpha_t}{\beta_t} + \frac{1}{1-\bar{\alpha}_{t-1}}\right)\mathbf{x}_{t-1}^2 - 2\left(\frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}}\right)\mathbf{x}_{t-1} + C(\mathbf{x}_t, \mathbf{x}_0)\right]\right) && \scriptstyle\text{展开平方项，按 } \mathbf{x}_{t-1} \text{ 合并同类项} \\
 &\propto \exp\left(-\frac{1}{2\tilde{\beta}_t}\|\mathbf{x}_{t-1} - \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0)\|^2\right) && \scriptstyle\text{配凑为高斯分布标准形式}
+\end{align*}
+$$
+
+方差：
+
+$$
+\begin{align*}
+\frac{1}{\tilde{\beta}_t} &= \frac{\alpha_t}{\beta_t} + \frac{1}{1-\bar{\alpha}_{t-1}} && \scriptstyle\text{二次项系数} \\
+&= \frac{\alpha_t(1-\bar{\alpha}_{t-1}) + \beta_t}{\beta_t(1-\bar{\alpha}_{t-1})} && \scriptstyle\text{通分} \\
+&= \frac{\alpha_t - \bar{\alpha}_t + 1 - \alpha_t}{\beta_t(1-\bar{\alpha}_{t-1})} && \scriptstyle\text{代入 } \bar{\alpha}_t = \bar{\alpha}_{t-1}\alpha_t \text{ 及 } \beta_t = 1-\alpha_t \\
+&= \frac{1-\bar{\alpha}_t}{\beta_t(1-\bar{\alpha}_{t-1})} && \scriptstyle\text{化简分子} \\
+\Rightarrow \tilde{\beta}_t &= \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t && \scriptstyle\text{取倒数得到后验方差}
+\end{align*}
+$$
+
+均值：
+
+$$
+\begin{align*}
+\frac{\tilde{\boldsymbol{\mu}}_t}{\tilde{\beta}_t} &= \frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}} && \scriptstyle\text{一次项系数} \\
+\Rightarrow \tilde{\boldsymbol{\mu}}_t &= \tilde{\beta}_t\left(\frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}}\right) && \scriptstyle\text{移项求均值} \\
+&= \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t \cdot \frac{\sqrt{\alpha_t}\mathbf{x}_t}{\beta_t} + \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t \cdot \frac{\sqrt{\bar{\alpha}_{t-1}}\mathbf{x}_0}{1-\bar{\alpha}_{t-1}} && \scriptstyle\text{代入 } \tilde{\beta}_t \\
+&= \frac{\sqrt{\alpha_t}(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\mathbf{x}_t + \frac{\sqrt{\bar{\alpha}_{t-1}}\beta_t}{1-\bar{\alpha}_t}\mathbf{x}_0 && \scriptstyle\text{化简得到最终结果}
 \end{align*}
 $$
