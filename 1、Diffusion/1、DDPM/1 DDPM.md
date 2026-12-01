@@ -101,15 +101,21 @@ $$
 
 
 ## 2、$L_{t-1}$
-从第一章知道，去噪过程逐步移除高斯噪声，论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
+去噪过程可以学习均值和方差，但论文选择只学习均值，不学习方差，即$\boldsymbol{\Sigma}_\theta(\mathbf{x}_t, t)$为$\sigma_t^2 \mathbf{I}$，即$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t) := \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})$。论文分别尝试了两种选择：$\sigma_t^2 = \beta_t$、$\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$，发现效果类似。
 
-因$q(x_{t-1}|x_t,x_0)$、$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t)$均为正态分布，根据两多维高斯分布的KL散度计算公式，得到$L_{t-1}$的闭式解：
+因为，$q(x_{t-1}|x_t,x_0)$、$p_\theta(\mathbf{x}_{t-1}|\mathbf{x}_t)$均为正态分布，根据两个多维高斯分布的KL散度计算公式，得到$L_{t-1}$的闭式解：
 
 $$
-L_{t-1} = \mathbb{E}_{q(x_{0:T})} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
+L_{t-1} =\mathbb{E}_{\mathbf{x}_0 \sim q(\mathbf{x}_0), \mathbf{x}_t \sim q(\mathbf{x}_t|\mathbf{x}_0)} \left[ \frac{1}{2\sigma_t^2} \| \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) - \boldsymbol{\mu}_\theta(\mathbf{x}_t, t) \|^2 \right] + C
 $$
 
 
+
+重参数化：
+
+$$
+L_{t-1} = \mathbb{E}_{\mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \frac{\beta_t^2}{2\sigma_t^2 \alpha_t (1 - \bar{\alpha}_t)} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right]
+$$
 
 
 
