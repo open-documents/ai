@@ -27,7 +27,12 @@ $$
 对原始图像$x_0$逐步加噪到第$t$步，不用实际逐步加噪，可以通过下面公式快速得到：
 
 $$
-q(\mathbf{x}_t|\mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\mathbf{x}_0, (1 - \bar{\alpha}_t)\mathbf{I})
+\begin{align*}
+q(\mathbf{x}_t|\mathbf{x}_0) &= \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\mathbf{x}_0, (1 - \bar{\alpha}_t)\mathbf{I}) 
+\\
+\\
+\iff \mathbf{x}_t &= \sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}_o
+\end{align*}
 $$
 
 
@@ -138,7 +143,7 @@ $$
 理论上通过第二章各模块，得到对应精确匹配标签，即可进行模型训练，但是在实践中，发现使用如下损失函数，效果更好：
 
 $$
-L_{\text{simple}}(\theta) := \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right]
+L_{\text{simple}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}, t) \right\|^2 \right]
 $$
 
 
@@ -152,29 +157,19 @@ $$
 
 基于损失函数，得到训练过程、生成图像过程如下：
 
-1）训练模型
+1、训练模型
 
 - 从真实数据集中随机采样一个批次（Batch）的干净图像$x_0$；
+- 在$1$到$T$之间随机采样一个时间步$t$；
+- 从标准正态分布中随机采样与图像同维度的噪声$\epsilon \in N(0,I)$；
+- 根据前向过程的重参数化公式，构造带噪图像$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\boldsymbol{\epsilon}_o$；​
+- 将$x_t$和$t$输入给神经网络$\epsilon_\theta$，计算预测噪声与真实噪声的均方误差MSE，即 $L_{\text{simple}}(\theta)$；
+- 反向传播计算梯度，更新网络参数 θθ，重复上述步骤直到收敛；
 
-在 11 到 TT 之间随机采样一个时间步 tt。
+2、生成图像
 
-从标准正态分布中随机采样与图像同维度的噪声 ϵ∼N(0,I)ϵ∼N(0,I)。
-
-根据前向过程的重参数化公式，构造带噪图像：xt=αˉtx0+1−αˉtϵxt​=αˉt​
-​x0​+1−αˉt​
-​ϵ。
-
-将 xtxt​ 和 tt 输入给神经网络 ϵθϵθ​，计算预测噪声与真实噪声的均方误差（MSE）：Loss=∥ϵ−ϵθ(xt,t)∥2Loss=∥ϵ−ϵθ​(xt​,t)∥2。
-
-反向传播计算梯度，更新网络参数 θθ，重复上述步骤直到收敛。
-
-2）生成图像
-
-从标准正态分布中随机采样一个纯噪声图像 xT∼N(0,I)xT​∼N(0,I)。
-
-设置时间步从 TT 递减循环到 11（即 t=T,T−1,…,1t=T,T−1,…,1）：
-
-    将当前图像 xtxt​ 和时间 tt 输入训练好的神经网络，得到预测噪声 ϵθ(xt,t)ϵθ​(xt​,t)。
+-  从标准正态分布中随机采样与图像同维度的噪声$x_T\in N(0,I)$；
+-  设置时间步从$T$递减循环到$1$（即$t=T,T−1,…,1$），依次执行：1）将当前图像$x_t$和时间$t$输入训练好的神经网络，得到预测噪声$\epsilon_\theta(x_t,t)
 
     根据去噪公式计算上一时刻的均值：μθ=1αt(xt−βt1−αˉtϵθ(xt,t))μθ​=αt​
     ​1​(xt​−1−αˉt​
